@@ -848,7 +848,11 @@ app.post("/api/locks", (req, res) => {
   const state = loadState();
   state.locks = {
     quadro1Locked: !!req.body.quadro1Locked,
-    subsLocked: !!req.body.subsLocked
+    subsLocked: !!req.body.subsLocked,
+    // quadro já "pronto a jogar" (botão Jogar quadro): sem isto perdia-se ao recarregar o painel
+    quadroPlayableId: Number.isFinite(Number(req.body.quadroPlayableId)) && req.body.quadroPlayableId != null
+      ? Number(req.body.quadroPlayableId)
+      : null
   };
   saveState(state);
   res.json({ locks: state.locks });

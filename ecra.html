@@ -10,6 +10,7 @@
     --bg: #0F3D2E;
     --ink: #F4EFE3;
     --ink-mid: rgba(244, 239, 227, 0.85);
+    --ink-soft: rgba(244, 239, 227, 0.65);
     --gold: #F2B705;
     --dark: #13221B;
   }
@@ -17,27 +18,65 @@
 
   #root {
     width: 1920px; height: 1080px; box-sizing: border-box; padding: 32px 40px 36px;
-    display: flex; flex-direction: column; gap: 28px;
+    display: flex; flex-direction: column; gap: 24px;
     background: var(--bg); color: var(--ink);
     font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; overflow: hidden;
   }
 
   .top { display: flex; align-items: center; gap: 36px; flex-shrink: 0; }
-  .club-logo { width: 220px; height: 220px; box-sizing: border-box; padding: 12px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .club-logo img { width: 196px; height: 196px; object-fit: contain; display: block; }
-  .texts { flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-  .title { font-family: 'Anton', Impact, sans-serif; font-size: 84px; line-height: 1; text-transform: uppercase; }
-  .match { font-size: 44px; font-weight: 700; text-transform: uppercase; color: var(--gold); display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-  .match .score { font-family: 'Anton', Impact, sans-serif; font-size: 48px; background: var(--gold); color: var(--dark); border-radius: 8px; padding: 0 14px; line-height: 1.2; }
-  .info { font-size: 32px; font-weight: 600; color: var(--ink-mid); }
+  .club-logo { width: 180px; height: 180px; box-sizing: border-box; padding: 10px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .club-logo img { width: 160px; height: 160px; object-fit: contain; display: block; }
+  .texts { flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .title { font-family: 'Anton', Impact, sans-serif; font-size: 72px; line-height: 1; text-transform: uppercase; }
+  .match { font-size: 38px; font-weight: 700; text-transform: uppercase; color: var(--gold); display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .match .score { font-family: 'Anton', Impact, sans-serif; font-size: 40px; background: var(--gold); color: var(--dark); border-radius: 8px; padding: 0 14px; line-height: 1.2; }
+  .info { font-size: 28px; font-weight: 600; color: var(--ink-mid); }
   .federation { align-self: flex-start; display: flex; align-items: center; gap: 14px; background: #FFFFFF; border-radius: 8px; padding: 10px 16px; flex-shrink: 0; }
   .federation img { height: 59px; object-fit: contain; display: block; }
 
   .sponsors { flex-grow: 1; min-height: 0; box-sizing: border-box; padding: 26px 34px 34px; border-radius: 14px; background: #FFFFFF; color: var(--dark); display: flex; flex-direction: column; gap: 16px; }
-  .sponsors-title { font-size: 30px; font-weight: 600; flex-shrink: 0; }
+  .sponsors-title { font-size: 26px; font-weight: 600; flex-shrink: 0; }
   .sponsors-grid { flex-grow: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; }
   .sponsors-row { display: flex; align-items: center; justify-content: center; column-gap: 38px; }
   .sponsors-row img { object-fit: contain; display: block; min-width: 0; flex: 0 1 auto; }
+
+  /* --- ecrã de fim: classificação + histórico (só com ?tipo=fim) --- */
+  .results { display: none; }
+  .tipo-fim .results { display: flex; gap: 24px; flex-grow: 1; min-height: 0; }
+  .tipo-fim .sponsors { flex-grow: 0; flex-shrink: 0; padding: 14px 30px 18px; gap: 8px; }
+  .tipo-fim .sponsors { height: 330px; }
+  .tipo-fim .sponsors-grid { justify-content: space-between; padding-top: 6px; }
+  .tipo-fim .sponsors-row { column-gap: 0; justify-content: space-evenly; }
+  .tipo-fim .sponsors-row img { flex: none; }
+
+  .card { box-sizing: border-box; border-radius: 14px; background: rgba(8, 31, 23, 0.6); padding: 20px 26px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .card-title { font-size: 22px; font-weight: 700; letter-spacing: 5px; color: var(--ink-soft); text-align: center; flex-shrink: 0; }
+
+  .standings { flex: 0 0 760px; }
+  .mode-open .standings { display: none; }
+  .standings-row { margin: auto 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+  .st-team { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+  .st-label { font-size: 18px; font-weight: 700; letter-spacing: 4px; color: var(--ink-soft); }
+  .st-logo { width: 120px; height: 150px; box-sizing: border-box; padding: 6px; border-radius: 10px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+  .st-logo img { width: 108px; height: 138px; object-fit: contain; display: block; }
+  .st-name { font-family: 'Anton', Impact, sans-serif; font-size: 28px; line-height: 1.1; text-transform: uppercase; max-width: 100%; overflow-wrap: anywhere; }
+  .st-team.winner .st-name { color: var(--gold); }
+  .st-score { display: flex; align-items: center; gap: 14px; flex-shrink: 0; margin-top: 64px; } /* centrado com os logótipos */
+  .st-pill { min-width: 68px; height: 80px; box-sizing: border-box; padding: 0 8px; border-radius: 8px; background: var(--gold); color: var(--dark); display: flex; align-items: center; justify-content: center; font-family: 'Anton', Impact, sans-serif; font-size: 62px; line-height: 1; }
+  .st-dash { font-family: 'Anton', Impact, sans-serif; font-size: 34px; color: var(--ink-soft); }
+
+  .history { flex: 1 1 0; min-width: 0; --hfs: 20px; }
+  .history-list { flex-grow: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 18px; row-gap: 5px; align-content: start; overflow: hidden; }
+  .history-row { display: grid; grid-template-columns: 2.2em 1fr 1fr; align-items: center; column-gap: 10px; padding: 0.25em 0.5em; border-radius: 6px; background: rgba(244, 239, 227, 0.06); font-size: var(--hfs); min-width: 0; }
+  .mode-open .history-row { grid-template-columns: 2.2em 1fr auto 1fr; }
+  .h-num { font-family: 'Anton', Impact, sans-serif; color: var(--ink-soft); }
+  .h-name { font-weight: 800; line-height: 1.1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .h-name.away { text-align: right; }
+  .h-name.win { color: #5BD67A; }
+  .h-name.loss { color: #FF6B6B; }
+  .h-score { display: none; font-family: 'Anton', Impact, sans-serif; color: var(--gold); white-space: nowrap; }
+  .mode-open .h-score { display: block; }
+  .history-empty { font-size: 22px; font-weight: 600; color: var(--ink-soft); text-align: center; padding-top: 20px; }
 </style>
 </head>
 <body>
@@ -52,6 +91,33 @@
     <div class="federation">
       <img src="assets/overlay/abc.jpg" alt="Associação de Bilhar de Coimbra" style="width: 60px">
       <img src="assets/overlay/fpb.png" alt="Federação Portuguesa de Bilhar" style="width: 160px">
+    </div>
+  </div>
+
+  <div class="results">
+    <div class="card standings">
+      <div class="card-title">CLASSIFICAÇÃO FINAL</div>
+      <div class="standings-row">
+        <div class="st-team" id="stHome">
+          <div class="st-label">VISITADO</div>
+          <div class="st-logo"><img id="stHomeLogo" src="logo.png" alt="Logótipo equipa visitada"></div>
+          <div class="st-name" id="stHomeName"></div>
+        </div>
+        <div class="st-score">
+          <div class="st-pill" id="stHomeScore">0</div>
+          <div class="st-dash">-</div>
+          <div class="st-pill" id="stAwayScore">0</div>
+        </div>
+        <div class="st-team" id="stAway">
+          <div class="st-label">VISITANTE</div>
+          <div class="st-logo"><img id="stAwayLogo" src="logo.png" alt="Logótipo equipa visitante"></div>
+          <div class="st-name" id="stAwayName"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card history" id="historyCard">
+      <div class="card-title">JOGOS</div>
+      <div class="history-list" id="historyList"></div>
     </div>
   </div>
 
@@ -73,11 +139,18 @@ var CONFIG = {
     comeca: "A transmissão começa em breve",
     fim: "Obrigado por nos acompanhar"
   },
-  mostrarResultadoNoFim: true,
+  mostrarResultadoNoFim: false, // o resultado já aparece na classificação final
   tamanhoPorPeso: {
     4: { largura: 316, altura: 172 },
     2: { largura: 184, altura: 113 },
     1: { largura: 124, altura: 100 }
+  },
+  // ecrã de fim: proporções entre pesos; os logótipos são depois aumentados
+  // automaticamente até ocuparem todo o espaço branco
+  tamanhoPorPesoFim: {
+    4: { largura: 210, altura: 78 },
+    2: { largura: 150, altura: 58 },
+    1: { largura: 110, altura: 50 }
   }
 };
 /* =============================================================== */
@@ -88,6 +161,7 @@ const tipo = new URLSearchParams(location.search).get("tipo") === "fim" ? "fim" 
 let lastSignature = "";
 
 document.title = `ADSCR Bilhar - Ecrã ${tipo === "fim" ? "fim" : "início"}`;
+document.body.classList.add(`tipo-${tipo}`);
 document.getElementById("title").textContent = CONFIG.titulos[tipo] || "";
 
 function escapeHtml(value) {
@@ -103,21 +177,65 @@ function renderSponsors() {
   const grid = document.getElementById("sponsorsGrid");
   const list = (window.PATROCINADORES || []).filter(p => p.peso > 0);
   const pesos = [...new Set(list.map(p => p.peso))].sort((a, b) => b - a);
+  const sizes = (tipo === "fim" && CONFIG.tamanhoPorPesoFim) || CONFIG.tamanhoPorPeso;
+  // uma linha por peso; no ecrã de fim só há 2 linhas (o peso maior e o resto),
+  // para os logótipos poderem ser maiores na faixa mais baixa
+  const groups = tipo === "fim" && pesos.length > 2
+    ? [[pesos[0]], pesos.slice(1)]
+    : pesos.map(peso => [peso]);
   grid.innerHTML = "";
-  pesos.forEach(peso => {
+  groups.forEach(group => {
     const row = document.createElement("div");
     row.className = "sponsors-row";
-    const size = CONFIG.tamanhoPorPeso[peso] || { largura: 150, altura: 100 };
-    list.filter(p => p.peso === peso).forEach(p => {
+    list.filter(p => group.includes(p.peso)).forEach(p => {
+      const size = sizes[p.peso] || { largura: 150, altura: 100 };
       const img = document.createElement("img");
       img.src = p.src;
       img.alt = p.nome;
+      img.dataset.peso = p.peso;
       img.style.maxWidth = `${size.largura}px`;
       img.style.maxHeight = `${size.altura}px`;
       row.appendChild(img);
     });
     grid.appendChild(row);
   });
+  if (tipo === "fim") {
+    const imgs = [...grid.querySelectorAll("img")];
+    Promise.all(imgs.map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; })))
+      .then(fitSponsorsFim);
+  }
+}
+
+// ecrã de fim: aumenta todos os logótipos na mesma proporção até encherem a caixa branca
+// (cada linha tem de caber na largura e as linhas todas na altura)
+function fitSponsorsFim() {
+  const grid = document.getElementById("sponsorsGrid");
+  const rows = [...grid.querySelectorAll(".sponsors-row")];
+  const base = CONFIG.tamanhoPorPesoFim;
+  const MIN_GAP_X = 36, MIN_GAP_Y = 34;
+  const apply = k => grid.querySelectorAll("img").forEach(img => {
+    const size = base[img.dataset.peso] || { largura: 150, altura: 100 };
+    img.style.maxWidth = `${size.largura * k}px`;
+    img.style.maxHeight = `${size.altura * k}px`;
+  });
+  const fits = () => {
+    const W = grid.clientWidth, H = grid.clientHeight;
+    let totalH = MIN_GAP_Y * (rows.length - 1);
+    for (const row of rows) {
+      const imgs = [...row.querySelectorAll("img")];
+      const w = imgs.reduce((sum, img) => sum + img.offsetWidth, 0) + MIN_GAP_X * (imgs.length - 1);
+      if (w > W) return false;
+      totalH += Math.max(0, ...imgs.map(img => img.offsetHeight));
+    }
+    return totalH <= H;
+  };
+  let lo = 0.3, hi = 5;
+  for (let i = 0; i < 16; i++) {
+    const mid = (lo + hi) / 2;
+    apply(mid);
+    if (fits()) lo = mid; else hi = mid;
+  }
+  apply(lo);
 }
 
 function updateLogo(img, path) {
@@ -130,15 +248,66 @@ function updateLogo(img, path) {
   img.src = path;
 }
 
+function text(value, fallback) {
+  return String(value || "").trim() || fallback;
+}
+
+// histórico: jogos terminados, por ordem; tenta caber reduzindo a letra e
+// passando a 2 colunas; se mesmo assim não couber, esconde o histórico
+function renderHistory(history) {
+  const card = document.getElementById("historyCard");
+  const list = document.getElementById("historyList");
+  const games = (history || [])
+    .filter(g => !g.isAdjustment && !g.isMeta && (g.winnerSide === "home" || g.winnerSide === "away"))
+    .map((g, idx) => ({ ...g, order: Number.isFinite(g.gameNumber) ? g.gameNumber : idx + 1 }))
+    .sort((a, b) => a.order - b.order);
+
+  card.style.display = "";
+  if (!games.length) {
+    list.style.gridTemplateRows = "";
+    list.innerHTML = '<div class="history-empty">Sem jogos terminados</div>';
+    return;
+  }
+
+  list.innerHTML = games.map(g => {
+    const homeCls = g.winnerSide === "home" ? "win" : "loss";
+    const awayCls = g.winnerSide === "away" ? "win" : "loss";
+    return `<div class="history-row">
+      <div class="h-num">${g.order}</div>
+      <div class="h-name ${homeCls}">${escapeHtml(text(g.playerHome, "Jogador 1"))}</div>
+      <div class="h-score">${Number(g.scoreHome || 0)} - ${Number(g.scoreAway || 0)}</div>
+      <div class="h-name away ${awayCls}">${escapeHtml(text(g.playerAway, "Jogador 2"))}</div>
+    </div>`;
+  }).join("");
+
+  const fits = () => list.scrollHeight <= list.clientHeight + 1 && list.scrollWidth <= list.clientWidth + 1;
+  for (const cols of [1, 2]) {
+    list.style.gridTemplateRows = `repeat(${Math.ceil(games.length / cols)}, auto)`;
+    for (let fs = 20; fs >= 14; fs--) {
+      card.style.setProperty("--hfs", `${fs}px`);
+      if (fits()) return;
+    }
+  }
+  card.style.display = "none";
+}
+
 function renderState(state) {
   const home = state.teams?.home || {};
   const away = state.teams?.away || {};
   const lines = Array.isArray(state.matchInfo?.lines) ? state.matchInfo.lines : [];
   const isOpen = state.viewMode === "open";
   const openInfo = state.openInfo || {};
-  const signature = JSON.stringify([isOpen, openInfo, home.name, home.logoUrl, home.score, away.name, away.score, lines]);
+  const history = (state.history || []).map(g => [g.id, g.winnerSide, g.playerHome, g.playerAway, g.gameNumber, g.scoreHome, g.scoreAway, g.isAdjustment]);
+  const signature = JSON.stringify([isOpen, openInfo, home.name, home.logoUrl, home.score, away.name, away.score, lines, history]);
   if (signature === lastSignature) return;
   lastSignature = signature;
+
+  document.body.classList.toggle("mode-open", isOpen);
+  document.body.classList.toggle("mode-competition", !isOpen);
+  if (tipo === "fim") {
+    if (!isOpen) renderStandings(home, away);
+    renderHistory(state.history);
+  }
 
   // Modo Open: logótipo do local (Valada), título e jornada do Open
   if (isOpen) {
@@ -167,6 +336,19 @@ function renderState(state) {
   document.getElementById("info").textContent = lines.join(" · ");
 }
 
+function renderStandings(home, away) {
+  const hs = Number(home.score || 0);
+  const as = Number(away.score || 0);
+  document.getElementById("stHomeName").textContent = text(home.name, "Visitado");
+  document.getElementById("stAwayName").textContent = text(away.name, "Visitante");
+  document.getElementById("stHomeScore").textContent = hs;
+  document.getElementById("stAwayScore").textContent = as;
+  document.getElementById("stHome").classList.toggle("winner", hs > as);
+  document.getElementById("stAway").classList.toggle("winner", as > hs);
+  updateLogo(document.getElementById("stHomeLogo"), home.logoUrl || DEFAULT_LOGO);
+  updateLogo(document.getElementById("stAwayLogo"), away.logoUrl || DEFAULT_LOGO);
+}
+
 async function refresh() {
   try {
     const response = await fetch("/api/state", { cache: "no-store" });
@@ -179,6 +361,12 @@ async function refresh() {
 
 renderSponsors();
 refresh();
+// as medidas do histórico dependem das fontes: volta a calcular quando carregarem
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
+  lastSignature = "";
+  refresh();
+  if (tipo === "fim") fitSponsorsFim();
+});
 setInterval(refresh, REFRESH_MS);
 </script>
 </body>

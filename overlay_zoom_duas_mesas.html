@@ -4,9 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ADSCR Bilhar - Overlay Zoom Duas Mesas</title>
-  <meta http-equiv="refresh" content="0; url=overlay.html?layout=tables&estilo=zoom" />
   <script>
-    window.location.replace("overlay.html?layout=tables&estilo=zoom");
+    const base = window.location.protocol === "file:"
+      ? "http://localhost:3000/overlay.html"
+      : new URL("overlay.html", window.location.href).href;
+    const target = new URL(base);
+    target.searchParams.set("layout", "tables");
+    target.searchParams.set("estilo", "zoom");
+    window.location.replace(target.href);
   </script>
 </head>
 <body></body>

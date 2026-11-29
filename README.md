@@ -62,7 +62,9 @@ Layouts disponíveis:
 - `marcador-tv.html` -> marcador de ecrã inteiro para TV/Chromecast, sincronizado com o painel, com música local e patrocinadores rotativos
 - `overlay_zoom_duas_mesas.html` / `overlay_zoom_mesa1.html` / `overlay_zoom_mesa2.html` -> estilo **zoom** (`&estilo=zoom`): equipas e resultado na barra de cima, patrocinadores por baixo das mesas, nomes dos jogadores por cima da câmara e câmaras de 900x840 (mais zoom nas mesas)
 - `ecra_comeca.html` -> ecrã "A transmissão começa em breve"
-- `ecra_fim.html` -> ecrã "Obrigado por nos acompanhar" (com resultado final)
+- `ecra_fim.html` -> ecrã "Obrigado por nos acompanhar", com a classificação final (nomes, logótipos e resultado das equipas) e o histórico de jogos (a letra reduz e passa a 2 colunas para caber; se mesmo assim não couber, o histórico não aparece). No modo Open mostra só o histórico, com os resultados.
+
+No painel de controlo, os botões abrem os overlays zoom (`overlay_zoom_*.html`); os restantes layouts continuam disponíveis pelos URLs acima.
 
 Os ecrãs de início/fim mostram o logótipo da equipa visitada, "Visitado vs Visitante", a competição/série/jornada do PortalBilhar e todos os patrocinadores. Títulos e tamanhos editam-se no `CONFIG` de `ecra.html`.
 

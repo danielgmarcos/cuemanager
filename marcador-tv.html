@@ -22,33 +22,51 @@ body.idle, body.idle * { cursor: none !important; }
 #stage {
   position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
   transform-origin: center center; box-sizing: border-box; padding: 40px 56px;
-  display: flex; flex-direction: column; gap: 28px;
+  display: flex; flex-direction: column; gap: 24px;
   background: radial-gradient(ellipse at 50% 40%, #1C5A40 0%, var(--felt) 70%);
   color: var(--cream);
 }
 .lab { font-size: 24px; font-weight: 700; letter-spacing: 5px; color: var(--muted); }
 .card { background: #fff; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; flex-shrink: 0; }
 .card img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-header { height: 110px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
+header { height: 100px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
 .competition-wrap { display: flex; align-items: center; gap: 22px; min-width: 0; }
 .competition-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 #competitionTitle { font-size: 38px; line-height: 1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #competitionSubtitle { font-size: 30px; font-weight: 600; color: rgba(244,239,227,.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* zona principal: placar das equipas à esquerda, histórico de jogos à direita */
+#principal { flex: 1 1 0; min-height: 0; display: flex; gap: 24px; }
 #placar {
-  height: 480px; flex-shrink: 0; display: grid; grid-template-columns: 1fr 640px 1fr;
-  align-items: center; gap: 30px; padding: 0 10px; border-radius: 18px; background: rgba(0,0,0,.28);
+  flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: 1fr 470px 1fr;
+  align-items: center; gap: 20px; padding: 0 20px; border-radius: 18px; background: rgba(0,0,0,.28);
 }
-.equipa { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; min-width: 0; }
-.nome { width: 100%; font-size: 58px; line-height: 1.02; text-transform: uppercase; min-height: 118px; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
-.risco { width: 180px; height: 6px; }
-.num { width: 270px; height: 310px; border-radius: 16px; background: var(--accent); color: #13221B; display: flex; align-items: center; justify-content: center; font-size: 270px; line-height: 1; }
-#mesas { height: 150px; flex-shrink: 0; display: flex; gap: 28px; }
-.mesa { flex: 1; min-width: 0; border-radius: 14px; background: rgba(0,0,0,.32); padding: 14px 26px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.equipa { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; min-width: 0; }
+.nome { width: 100%; font-size: 48px; line-height: 1.05; text-transform: uppercase; min-height: 102px; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
+.risco { width: 160px; height: 6px; }
+.num { width: 200px; height: 240px; border-radius: 16px; background: var(--accent); color: #13221B; display: flex; align-items: center; justify-content: center; font-size: 210px; line-height: 1; }
+#historico { flex: 0 0 760px; box-sizing: border-box; padding: 20px 24px; border-radius: 18px; background: rgba(0,0,0,.28); display: flex; flex-direction: column; gap: 14px; min-height: 0; --hfs: 30px; }
+#historico .lab { text-align: center; flex-shrink: 0; }
+#histLista { flex-grow: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 14px; row-gap: 6px; align-content: start; overflow: hidden; }
+.h-row { display: grid; grid-template-columns: 1.8em 1fr 1fr; align-items: center; column-gap: 10px; padding: .2em .45em; border-radius: 8px; background: rgba(244,239,227,.07); font-size: var(--hfs); min-width: 0; }
+.open .h-row { grid-template-columns: 1.8em 1fr auto 1fr; }
+.h-num { color: var(--muted); }
+.h-nome { font-weight: 800; line-height: 1.1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h-nome.fora { text-align: right; }
+.h-nome.ganhou { color: #5BD67A; }
+.h-nome.perdeu { color: #FF6B6B; }
+.h-res { display: none; color: var(--accent); white-space: nowrap; }
+.open .h-res { display: block; }
+.h-vazio { font-size: 30px; font-weight: 600; color: var(--muted); text-align: center; padding-top: 30px; }
+
+/* mesas: só jogadores no modo campeonato; com resultado no modo Open */
+#mesas { height: 110px; flex-shrink: 0; display: flex; gap: 24px; }
+.mesa { flex: 1; min-width: 0; border-radius: 14px; background: rgba(0,0,0,.32); padding: 10px 26px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
 .mesa .linha { display: flex; align-items: center; gap: 18px; min-width: 0; }
-.mesa .jog { flex: 1; min-width: 0; font-size: 44px; line-height: 1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mesa .mini { width: 70px; height: 72px; border-radius: 10px; background: rgba(244,239,227,.14); display: flex; align-items: center; justify-content: center; font-size: 52px; line-height: 1; flex-shrink: 0; }
-.mesa .livre { width: 100%; color: var(--muted); font-size: 36px; text-align: center; text-transform: uppercase; }
-#patro { height: 170px; flex-shrink: 0; box-sizing: border-box; padding: 14px 20px; border-radius: 14px; background: #fff; display: flex; align-items: stretch; gap: 16px; }
+.mesa .jog { flex: 1; min-width: 0; font-size: 40px; line-height: 1; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mesa .mini { width: 62px; height: 62px; border-radius: 10px; background: rgba(244,239,227,.14); display: flex; align-items: center; justify-content: center; font-size: 46px; line-height: 1; flex-shrink: 0; }
+.mesa .vs { font-size: 28px; font-weight: 700; color: var(--muted); flex-shrink: 0; }
+.mesa .livre { width: 100%; color: var(--muted); font-size: 34px; text-align: center; text-transform: uppercase; }
+#patro { height: 150px; flex-shrink: 0; box-sizing: border-box; padding: 14px 20px; border-radius: 14px; background: #fff; display: flex; align-items: stretch; gap: 16px; }
 .rot-slot { flex: 1; position: relative; min-width: 0; }
 .rot-slot img { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); max-width: 250px; object-fit: contain; opacity: 0; transition: opacity 1s; }
 .rot-slot img.on { opacity: 1; }
@@ -83,7 +101,7 @@ body.idle #ctrl { opacity: 0; pointer-events: none; }
 <main id="stage">
   <header>
     <div class="competition-wrap">
-      <div class="card" style="width:84px;height:108px;padding:5px"><img id="headerLogo" src="logo.png" alt="Logótipo da equipa da casa" style="width:74px;height:98px"></div>
+      <div class="card" style="width:78px;height:100px;padding:5px"><img id="headerLogo" src="logo.png" alt="Logótipo da equipa visitada" style="width:68px;height:90px"></div>
       <div class="competition-text">
         <div class="anton" id="competitionTitle">ADSCR Bilhar</div>
         <div id="competitionSubtitle">Marcador em direto</div>
@@ -95,28 +113,34 @@ body.idle #ctrl { opacity: 0; pointer-events: none; }
     </div>
   </header>
 
+  <div id="principal">
   <section id="placar">
     <div class="equipa">
-      <div class="lab">CASA</div>
-      <div class="card" style="width:150px;height:190px;padding:8px"><img id="homeLogo" src="logo.png" alt="Logótipo da equipa da casa" style="width:134px;height:174px"></div>
-      <div class="nome anton" id="homeName">Equipa da casa</div>
+      <div class="lab">VISITADO</div>
+      <div class="card" style="width:140px;height:176px;padding:8px"><img id="homeLogo" src="logo.png" alt="Logótipo da equipa visitada" style="width:124px;height:160px"></div>
+      <div class="nome anton" id="homeName">Visitado</div>
       <div class="risco" style="background:var(--home-accent)"></div>
     </div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:16px">
       <div class="lab" id="scoreLabel">RESULTADO</div>
       <div style="display:flex;align-items:center;gap:30px">
         <div class="num anton" id="homeScore">0</div>
-        <div class="anton" style="font-size:90px;color:var(--muted)">-</div>
+        <div class="anton" style="font-size:72px;color:var(--muted)">-</div>
         <div class="num anton" id="awayScore">0</div>
       </div>
     </div>
     <div class="equipa">
       <div class="lab">VISITANTE</div>
-      <div class="card" style="width:150px;height:190px;padding:8px"><img id="awayLogo" src="logo.png" alt="Logótipo da equipa visitante" style="width:134px;height:174px"></div>
-      <div class="nome anton" id="awayName">Equipa visitante</div>
+      <div class="card" style="width:140px;height:176px;padding:8px"><img id="awayLogo" src="logo.png" alt="Logótipo da equipa visitante" style="width:124px;height:160px"></div>
+      <div class="nome anton" id="awayName">Visitante</div>
       <div class="risco" style="background:var(--away-accent)"></div>
     </div>
   </section>
+  <section id="historico">
+    <div class="lab">JOGOS</div>
+    <div id="histLista"></div>
+  </section>
+  </div>
 
   <section id="mesas">
     <div class="mesa" id="table1"><div class="lab" style="font-size:20px">MESA 1</div><div class="linha"></div></div>
@@ -189,6 +213,18 @@ function renderTable(id, table, isOpen) {
   const home = document.createElement("div");
   home.className = "jog anton";
   home.textContent = text(table.playerHome, "Jogador 1");
+  const away = document.createElement("div");
+  away.className = "jog anton";
+  away.style.textAlign = "right";
+  away.textContent = text(table.playerAway, "Jogador 2");
+  // modo campeonato: o resultado de cada jogo não interessa aqui, só quem está a jogar
+  if (!isOpen) {
+    const vs = document.createElement("div");
+    vs.className = "vs";
+    vs.textContent = "VS";
+    line.replaceChildren(home, vs, away);
+    return;
+  }
   const homeScore = document.createElement("div");
   homeScore.className = "mini anton";
   homeScore.textContent = Number(table.scoreHome || 0);
@@ -199,11 +235,69 @@ function renderTable(id, table, isOpen) {
   const awayScore = document.createElement("div");
   awayScore.className = "mini anton";
   awayScore.textContent = Number(table.scoreAway || 0);
-  const away = document.createElement("div");
-  away.className = "jog anton";
-  away.style.textAlign = "right";
-  away.textContent = text(table.playerAway, "Jogador 2");
   line.replaceChildren(home, homeScore, separator, awayScore, away);
+}
+
+// histórico: jogos terminados por ordem; reduz a letra e passa a 2 colunas para caber;
+// se mesmo assim não couber, mostra só os mais recentes
+function renderHistory(history, isOpen) {
+  const panel = document.getElementById("historico");
+  const list = document.getElementById("histLista");
+  const games = (history || [])
+    .filter(g => !g.isAdjustment && !g.isMeta && (g.winnerSide === "home" || g.winnerSide === "away"))
+    .map((g, i) => ({ ...g, order: Number.isFinite(g.gameNumber) ? g.gameNumber : i + 1 }))
+    .sort((a, b) => a.order - b.order);
+  if (!games.length) {
+    list.style.gridTemplateRows = "";
+    list.innerHTML = '<div class="h-vazio">Ainda sem jogos terminados</div>';
+    return;
+  }
+  const row = g => {
+    const el = document.createElement("div");
+    el.className = "h-row";
+    const cells = [
+      ["h-num anton", g.order],
+      [`h-nome ${g.winnerSide === "home" ? "ganhou" : "perdeu"}`, text(g.playerHome, "Jogador 1")],
+      ["h-res anton", `${Number(g.scoreHome || 0)} - ${Number(g.scoreAway || 0)}`],
+      [`h-nome fora ${g.winnerSide === "away" ? "ganhou" : "perdeu"}`, text(g.playerAway, "Jogador 2")]
+    ];
+    cells.forEach(([cls, value]) => {
+      const cell = document.createElement("div");
+      cell.className = cls;
+      cell.textContent = value;
+      el.appendChild(cell);
+    });
+    return el;
+  };
+  const fitsBox = () => list.scrollHeight <= list.clientHeight + 1 && list.scrollWidth <= list.clientWidth + 1;
+  const namesWhole = () => [...list.querySelectorAll(".h-nome")].every(el => el.scrollWidth <= el.clientWidth + 1);
+  // 1.º tenta sem cortar nomes (1 coluna, depois 2); só depois aceita nomes cortados com "..."
+  const tryShow = shown => {
+    list.replaceChildren(...shown.map(row));
+    for (const needWhole of [true, false]) {
+      for (const cols of [1, 2]) {
+        list.style.gridTemplateRows = `repeat(${Math.ceil(shown.length / cols)}, auto)`;
+        for (let fs = 30; fs >= 18; fs -= 2) {
+          panel.style.setProperty("--hfs", `${fs}px`);
+          if (fitsBox() && (!needWhole || namesWhole())) return true;
+        }
+      }
+    }
+    return false;
+  };
+  for (let start = 0; start < games.length; start++) {
+    if (tryShow(games.slice(start))) return;
+  }
+}
+
+// nomes de equipa compridos: reduz a letra até caberem em ~3 linhas
+function fitTeamName(id, value) {
+  const el = document.getElementById(id);
+  el.textContent = value;
+  for (let fs = 48; fs >= 28; fs -= 2) {
+    el.style.fontSize = `${fs}px`;
+    if (el.scrollHeight <= 160) break;
+  }
 }
 
 let lastSignature = "";
@@ -215,14 +309,16 @@ function renderState(state) {
   const info = isOpen
     ? [state.openInfo?.title, state.openInfo?.subtitle].map(value => text(value)).filter(Boolean)
     : (Array.isArray(state.matchInfo?.lines) ? state.matchInfo.lines : []).map(value => text(value)).filter(Boolean);
-  const signature = JSON.stringify([isOpen, home, away, tables["1"], tables["2"], info]);
+  const history = (state.history || []).map(g => [g.id, g.gameNumber, g.winnerSide, g.playerHome, g.playerAway, g.scoreHome, g.scoreAway, g.isAdjustment]);
+  const signature = JSON.stringify([isOpen, home, away, tables["1"], tables["2"], info, history]);
   if (signature === lastSignature) return;
   lastSignature = signature;
 
   document.getElementById("competitionTitle").textContent = info[0] || (isOpen ? "Open ADSCR" : "ADSCR Bilhar");
   document.getElementById("competitionSubtitle").textContent = info.slice(1).join(" · ") || "Marcador em direto";
-  document.getElementById("homeName").textContent = text(home.name, isOpen ? "Jogador 1" : "Equipa da casa");
-  document.getElementById("awayName").textContent = text(away.name, isOpen ? "Jogador 2" : "Equipa visitante");
+  document.body.classList.toggle("open", isOpen);
+  fitTeamName("homeName", text(home.name, isOpen ? "Jogador 1" : "Visitado"));
+  fitTeamName("awayName", text(away.name, isOpen ? "Jogador 2" : "Visitante"));
   document.getElementById("homeScore").textContent = Number(home.score || 0);
   document.getElementById("awayScore").textContent = Number(away.score || 0);
   document.getElementById("scoreLabel").textContent = isOpen ? "CLASSIFICAÇÃO" : "RESULTADO";
@@ -233,6 +329,7 @@ function renderState(state) {
   updateLogo("awayLogo", away.logoUrl);
   renderTable("1", tables["1"], isOpen);
   renderTable("2", tables["2"], isOpen);
+  renderHistory(state.history, isOpen);
 }
 
 async function refresh() {
@@ -373,6 +470,8 @@ function wake() {
 wake();
 setupSponsors();
 refresh();
+// as medidas do histórico dependem das fontes: volta a desenhar quando carregarem
+if (document.fonts?.ready) document.fonts.ready.then(() => { lastSignature = ""; refresh(); });
 setInterval(refresh, REFRESH_MS);
 </script>
 </body>

@@ -4,9 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ADSCR Bilhar - Overlay Mesa 2</title>
-  <meta http-equiv="refresh" content="0; url=overlay.html?layout=single&table=2" />
   <script>
-    window.location.replace("overlay.html?layout=single&table=2");
+    const base = window.location.protocol === "file:"
+      ? "http://localhost:3000/overlay.html"
+      : new URL("overlay.html", window.location.href).href;
+    const target = new URL(base);
+    target.searchParams.set("layout", "single");
+    target.searchParams.set("table", "2");
+    window.location.replace(target.href);
   </script>
 </head>
 <body></body>

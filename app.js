@@ -116,7 +116,7 @@ function applyState(newState) {
   applyViewMode();
 
   $("homeTeamName").textContent = state.teams.home.name || "Visitado";
-  $("awayTeamName").textContent = state.teams.away.name || "Visitantes";
+  $("awayTeamName").textContent = state.teams.away.name || "Visitante";
   $("homeScore").textContent = state.teams.home.score || 0;
   $("awayScore").textContent = state.teams.away.score || 0;
   updateQuadroTeamHeader();
@@ -848,7 +848,7 @@ function applyManualSide(side) {
   const nameInput = side === "home" ? $("homeManualName") : $("awayManualName");
   const playersInput = side === "home" ? $("homeManualPlayers") : $("awayManualPlayers");
 
-  const name = nameInput.value.trim() || (side === "home" ? "Visitado" : "Visitantes");
+  const name = nameInput.value.trim() || (side === "home" ? "Visitado" : "Visitante");
   const players = playersInput.value.split("\n").map(l => l.trim()).filter(p => p);
 
   state.teams[side] = {
@@ -1669,7 +1669,8 @@ function sendQuadroRowToTable(rowNumber, tableId) {
     return;
   }
   const current = state.tables[tableId];
-  if (current?.gameId && (current.scoreHome ?? 0) === 0 && (current.scoreAway ?? 0) === 0) {
+  // nunca substituir um jogo em curso: com resultado marcado (ex.: 1-0) o jogo era apagado sem ir para o histórico
+  if (current?.gameId) {
     showToast("Termina o jogo atual antes de substituir a mesa.", "warning");
     return;
   }
@@ -2102,7 +2103,8 @@ function dropGameOnTable(ev, tableId) {
 function sendGameToTable(idx, tableId, manual = true) {
   if (Number.isNaN(idx)) return;
   const current = state.tables[tableId];
-  if (current?.gameId && (current.scoreHome ?? 0) === 0 && (current.scoreAway ?? 0) === 0) {
+  // nunca substituir um jogo em curso: com resultado marcado (ex.: 1-0) o jogo era apagado sem ir para o histórico
+  if (current?.gameId) {
     showToast("Termina o jogo atual antes de substituir a mesa.", "warning");
     return;
   }
@@ -2168,13 +2170,13 @@ function updateTableUI(tableId) {
   updateQuadroButtonsStatus();
 }
 
-// No modo Open os botões mostram o nome dos jogadores (em vez de Local/Visitante)
+// No modo Open os botões mostram o nome dos jogadores (em vez de Visitado/Visitante)
 function updateTableButtonLabels(tableId, t) {
   const isOpen = viewMode === "open" && t?.gameId;
   const home = isOpen ? (t.playerHome || "Jogador 1") : null;
   const away = isOpen ? (t.playerAway || "Jogador 2") : null;
   const plus = document.querySelectorAll(`#table${tableId}ScoreControls button.btn-primary`);
-  if (plus[0]) plus[0].textContent = isOpen ? `+ ${home}` : "+ Local";
+  if (plus[0]) plus[0].textContent = isOpen ? `+ ${home}` : "+ Visitado";
   if (plus[1]) plus[1].textContent = isOpen ? `+ ${away}` : "+ Visitante";
   const finish = document.querySelectorAll(`#table${tableId}Finish button`);
   if (finish[0]) finish[0].textContent = isOpen ? `${home} venceu` : "Visitado venceu";
@@ -2530,7 +2532,7 @@ function renderHistory() {
             <select id="w_${g.id}" class="form-select form-select-sm history-winner-select" style="width:120px"
                     onchange="saveHistoryEdit(${g.id})">
               <option value="home" ${g.winnerSide === "home" ? "selected" : ""}>Visitado</option>
-              <option value="away" ${g.winnerSide === "away" ? "selected" : ""}>Visitantes</option>
+              <option value="away" ${g.winnerSide === "away" ? "selected" : ""}>Visitante</option>
             </select>
           </div>
         </div>

@@ -645,10 +645,9 @@
       <h2 class="fw-bold m-0">ADSCR Painel de Controlo</h2>
     </div>
     <div class="d-flex align-items-center gap-2">
-      <a class="btn btn-outline-secondary" href="overlay_duas_mesas.html" target="_blank" rel="noopener noreferrer">Duas mesas</a>
-      <a class="btn btn-outline-secondary" href="overlay_mesa1.html" target="_blank" rel="noopener noreferrer">Mesa 1</a>
-      <a class="btn btn-outline-secondary" href="overlay_mesa2.html" target="_blank" rel="noopener noreferrer">Mesa 2</a>
-      <a class="btn btn-outline-secondary" href="overlay.html?layout=scoreboard" target="_blank" rel="noopener noreferrer">Só marcador</a>
+      <a class="btn btn-outline-secondary" href="overlay_zoom_duas_mesas.html" target="_blank" rel="noopener noreferrer">Duas mesas (zoom)</a>
+      <a class="btn btn-outline-secondary" href="overlay_zoom_mesa1.html" target="_blank" rel="noopener noreferrer">Mesa 1 (zoom)</a>
+      <a class="btn btn-outline-secondary" href="overlay_zoom_mesa2.html" target="_blank" rel="noopener noreferrer">Mesa 2 (zoom)</a>
       <a class="btn btn-outline-warning" href="marcador-tv.html" target="_blank" rel="noopener noreferrer">Marcador TV</a>
       <a class="btn btn-outline-secondary" href="ecra_comeca.html" target="_blank" rel="noopener noreferrer">Ecrã início</a>
       <a class="btn btn-outline-secondary" href="ecra_fim.html" target="_blank" rel="noopener noreferrer">Ecrã fim</a>
@@ -774,18 +773,18 @@
           <!-- AWAY SIDE -->
           <div class="col-md-6">
             <div class="d-flex align-items-center gap-2 mb-2">
-              <img id="awayTeamLogo" src="logo.png" alt="Visitantes" style="height:36px;width:36px;object-fit:contain" />
-              <span id="awayAccentSwatch" class="accent-swatch" title="Cor destaque visitantes"></span>
-              <h5 class="mb-0">Visitantes</h5>
+              <img id="awayTeamLogo" src="logo.png" alt="Visitante" style="height:36px;width:36px;object-fit:contain" />
+              <span id="awayAccentSwatch" class="accent-swatch" title="Cor destaque visitante"></span>
+              <h5 class="mb-0">Visitante</h5>
             </div>
 
             <!-- PORTAL TEAM -->
             <select id="awayTeamSelect" class="form-select mb-2"></select>
 
             <!-- MANUAL TEAM -->
-            <input id="awayManualName" class="form-control form-control-lg mb-2 d-none" placeholder="Nome equipa visitantes" />
+            <input id="awayManualName" class="form-control form-control-lg mb-2 d-none" placeholder="Nome equipa visitante" />
             <textarea id="awayManualPlayers" class="form-control d-none" rows="4"
-              placeholder="Jogadores visitantes (um por linha)"></textarea>
+              placeholder="Jogadores da equipa visitante (um por linha)"></textarea>
             <div class="d-flex align-items-center gap-2 mt-2 flex-wrap">
               <label class="form-label m-0 small fw-semibold">Cor destaque transmissão</label>
               <div id="awayAccentPalette" class="accent-palette">
@@ -949,7 +948,7 @@
 
               <div class="d-flex align-items-center gap-2 flex-grow-1 justify-content-end">
                 <h4 id="awayTeamName" class="m-0 team-name">Equipa B</h4>
-                <span id="awayHeaderAccentSwatch" class="accent-swatch" title="Cor destaque visitantes"></span>
+                <span id="awayHeaderAccentSwatch" class="accent-swatch" title="Cor destaque visitante"></span>
                 <img id="awayScoreLogo" src="logo.png" alt="Equipa B" style="height:28px;width:28px;object-fit:contain" />
               </div>
             </div>
@@ -1142,7 +1141,7 @@
             <div id="table1Scoring" class="d-flex justify-content-center align-items-center gap-2 mt-2">
               <div id="table1ScoreControls" class="d-flex align-items-center gap-2">
                 <span id="table1Score" class="fw-bold fs-5">0 - 0</span>
-                <button class="btn btn-sm btn-primary" onclick="addPoint(1,'home')">+ Local</button>
+                <button class="btn btn-sm btn-primary" onclick="addPoint(1,'home')">+ Visitado</button>
                 <button class="btn btn-sm btn-primary" onclick="addPoint(1,'away')">+ Visitante</button>
                 <button class="btn btn-sm btn-secondary" onclick="undoPoint(1)">↩</button>
               </div>
@@ -1183,7 +1182,7 @@
             <div id="table2Scoring" class="d-flex justify-content-center align-items-center gap-2 mt-2">
               <div id="table2ScoreControls" class="d-flex align-items-center gap-2">
                 <span id="table2Score" class="fw-bold fs-5">0 - 0</span>
-                <button class="btn btn-sm btn-primary" onclick="addPoint(2,'home')">+ Local</button>
+                <button class="btn btn-sm btn-primary" onclick="addPoint(2,'home')">+ Visitado</button>
                 <button class="btn btn-sm btn-primary" onclick="addPoint(2,'away')">+ Visitante</button>
                 <button class="btn btn-sm btn-secondary" onclick="undoPoint(2)">↩</button>
               </div>
@@ -1216,7 +1215,7 @@
             <!-- ADD GAME (Open only) -->
             <div class="row g-2 mb-3" id="queueAddRow">
               <div class="col-5">
-                <label class="form-label">Jogador Local</label>
+                <label class="form-label">Jogador Visitado</label>
                 <select id="queueHomePlayer" class="form-select"></select>
               </div>
 
