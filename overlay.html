@@ -105,14 +105,13 @@
   .history-name.loss { color: #FF6B6B; }
   .history-empty { font-size: 22px; font-weight: 600; color: var(--ink-soft); text-align: center; padding-top: 20px; }
 
-  /* modo Open: sem equipas nem resultado de equipas; mostra local (Valada) e "jogos a N" */
+  /* modo Open: sem equipas nem resultado de equipas; mostra o local (Valada) */
   .mode-open .team, .mode-open .result { display: none; }
   .mode-open .centre { justify-content: flex-start; gap: 40px; }
   .mode-open .federation { margin-top: auto; }
-  .open-venue, .open-race { display: none; }
+  .open-venue { display: none; }
   .mode-open .open-venue { display: flex; width: 200px; height: 200px; box-sizing: border-box; padding: 10px; border-radius: 10px; background: #FFFFFF; align-items: center; justify-content: center; flex-shrink: 0; }
   .open-venue img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .mode-open .open-race { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .mode-open .table-mid.score { font-size: 40px; }
   .history-score { display: none; font-family: 'Anton', Impact, sans-serif; font-size: 0.92em; color: var(--gold); text-align: center; white-space: nowrap; }
   .history-head .history-score { font-family: inherit; font-size: 15px; color: var(--ink-soft); }
@@ -179,15 +178,14 @@
   .skin-zoom .result-label { font-size: 14px; }
   .skin-zoom .result-pill { width: 66px; height: 78px; font-size: 64px; }
 
-  /* Open no estilo zoom: logótipo do local + info do Open à esquerda, "jogos a N" ao centro */
+  /* Open no estilo zoom: logótipo do local + info do Open à esquerda */
   .skin-zoom.mode-open .federation { margin-top: 0; }
   .skin-zoom.mode-open .team, .skin-zoom.mode-open .result { display: none; }
   .mode-open .table-row { align-items: center; }
   .mode-open .table-mid.score { padding: 0 6px; }
-  .skin-zoom .open-venue, .skin-zoom .open-race { position: absolute; }
+  .skin-zoom .open-venue { position: absolute; }
   .skin-zoom.mode-open .open-venue { top: 10px; left: 40px; width: 98px; height: 98px; padding: 6px; border-radius: 8px; }
   .skin-zoom.mode-open .competition { left: 154px; width: 560px; }
-  .skin-zoom.mode-open .open-race { top: 8px; left: 50%; transform: translateX(-50%); gap: 4px; }
   .skin-zoom.mode-open .table-bar { width: 560px; }
   .skin-zoom.mode-open .player-name { font-size: 26px; }
   .skin-zoom.mode-open .table-mid.score { font-size: 34px; }
@@ -225,13 +223,12 @@
       <div class="competition" data-k="competicao" contenteditable="true" spellcheck="false" data-multi></div>
     </div>
 
-    <!-- modo Open: local da transmissão + nº de jogos para ganhar -->
-    <div class="open-venue"><img src="logo.png" alt="ADSCR Valada-Atadoa-Atadoinha"></div>
-    <div class="open-race"><div class="result-label">JOGOS A</div><div class="result-pill" id="raceTo">5</div></div>
+    <!-- modo Open: local da transmissão -->
+    <div class="open-venue"><img src="assets/overlay/logo-adscr.png" alt="ADSCR Valada-Atadoa-Atadoinha"></div>
 
     <div class="team home">
       <div class="team-label">VISITADO</div>
-      <div class="team-logo-box"><img id="homeLogo" src="logo.png" alt="Logótipo equipa visitada"></div>
+      <div class="team-logo-box"><img id="homeLogo" src="assets/overlay/logo-adscr.png" alt="Logótipo equipa visitada"></div>
       <div class="team-name" id="homeName">Visitado</div>
       <div class="team-line"></div>
     </div>
@@ -247,7 +244,7 @@
 
     <div class="team away">
       <div class="team-label">VISITANTE</div>
-      <div class="team-logo-box"><img id="awayLogo" src="logo.png" alt="Logótipo equipa visitante"></div>
+      <div class="team-logo-box"><img id="awayLogo" src="assets/overlay/logo-adscr.png" alt="Logótipo equipa visitante"></div>
       <div class="team-name" id="awayName">Visitante</div>
       <div class="team-line"></div>
     </div>
@@ -315,7 +312,7 @@ var CONFIG = {
 });
 
 const REFRESH_MS = 1500;
-const DEFAULT_LOGO = "logo.png";
+const DEFAULT_LOGO = "assets/overlay/logo-adscr.png";
 let lastSignature = "";
 let overlayConfig = { layout: "tables", table: "1" };
 
@@ -455,7 +452,7 @@ function renderHistory(history) {
   const list = document.getElementById("historyList");
   if (!list) return;
   const games = history
-    .filter(g => !g.isAdjustment && !g.isMeta && (g.winnerSide === "home" || g.winnerSide === "away"))
+    .filter(g => !g.isAdjustment && !g.isMeta && !g.isWalkover && (g.winnerSide === "home" || g.winnerSide === "away"))
     .map((g, idx) => ({ ...g, order: Number.isFinite(g.gameNumber) ? g.gameNumber : idx + 1 }))
     .sort((a, b) => a.order - b.order)
     .slice(-HISTORY_MAX_ROWS);
@@ -530,7 +527,6 @@ function renderState(state) {
   renderHistory(state.history || []);
 
   const openInfo = state.openInfo || {};
-  document.getElementById("raceTo").textContent = Number(openInfo.raceTo) || 5;
   document.getElementById("historyHomeHead").textContent = viewMode === "open" ? "JOGADOR" : "VISITADO";
   document.getElementById("historyAwayHead").textContent = viewMode === "open" ? "JOGADOR" : "VISITANTE";
 

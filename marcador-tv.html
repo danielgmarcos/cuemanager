@@ -58,6 +58,19 @@ header { height: 100px; flex-shrink: 0; display: flex; align-items: center; just
 .open .h-res { display: block; }
 .h-vazio { font-size: 30px; font-weight: 600; color: var(--muted); text-align: center; padding-top: 30px; }
 
+/* modo Open: sem equipas; as duas mesas em grande no lugar do placar e sem a faixa de mesas */
+#mesasOpen { flex: 1 1 0; min-width: 0; display: none; flex-direction: column; gap: 24px; }
+.open #mesasOpen { display: flex; }
+.open #placar, .open #mesas { display: none; }
+.mesa-open { flex: 1 1 0; min-height: 0; box-sizing: border-box; padding: 22px 34px; border-radius: 18px; background: rgba(0,0,0,.28); display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.mo-linha { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 26px; }
+.mo-jog { font-size: 54px; line-height: 1.05; text-transform: uppercase; overflow-wrap: anywhere; }
+.mo-jog.fora { text-align: right; }
+.mo-res { display: flex; align-items: center; gap: 14px; }
+.mo-num { width: 128px; height: 148px; border-radius: 14px; background: var(--accent); color: #13221B; display: flex; align-items: center; justify-content: center; font-size: 118px; line-height: 1; }
+.mo-traco { font-size: 56px; color: var(--muted); }
+.mo-livre { font-size: 48px; color: var(--muted); text-align: center; text-transform: uppercase; }
+
 /* mesas: só jogadores no modo campeonato; com resultado no modo Open */
 #mesas { height: 110px; flex-shrink: 0; display: flex; gap: 24px; }
 .mesa { flex: 1; min-width: 0; border-radius: 14px; background: rgba(0,0,0,.32); padding: 10px 26px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
@@ -101,7 +114,7 @@ body.idle #ctrl { opacity: 0; pointer-events: none; }
 <main id="stage">
   <header>
     <div class="competition-wrap">
-      <div class="card" style="width:78px;height:100px;padding:5px"><img id="headerLogo" src="logo.png" alt="Logótipo da equipa visitada" style="width:68px;height:90px"></div>
+      <div class="card" style="width:78px;height:100px;padding:5px"><img id="headerLogo" src="assets/overlay/logo-adscr.png" alt="Logótipo da equipa visitada" style="width:68px;height:90px"></div>
       <div class="competition-text">
         <div class="anton" id="competitionTitle">ADSCR Bilhar</div>
         <div id="competitionSubtitle">Marcador em direto</div>
@@ -114,10 +127,14 @@ body.idle #ctrl { opacity: 0; pointer-events: none; }
   </header>
 
   <div id="principal">
+  <section id="mesasOpen">
+    <div class="mesa-open" id="openTable1"><div class="lab">MESA 1</div><div class="mo-corpo"></div></div>
+    <div class="mesa-open" id="openTable2"><div class="lab">MESA 2</div><div class="mo-corpo"></div></div>
+  </section>
   <section id="placar">
     <div class="equipa">
       <div class="lab">VISITADO</div>
-      <div class="card" style="width:140px;height:176px;padding:8px"><img id="homeLogo" src="logo.png" alt="Logótipo da equipa visitada" style="width:124px;height:160px"></div>
+      <div class="card" style="width:140px;height:176px;padding:8px"><img id="homeLogo" src="assets/overlay/logo-adscr.png" alt="Logótipo da equipa visitada" style="width:124px;height:160px"></div>
       <div class="nome anton" id="homeName">Visitado</div>
       <div class="risco" style="background:var(--home-accent)"></div>
     </div>
@@ -131,7 +148,7 @@ body.idle #ctrl { opacity: 0; pointer-events: none; }
     </div>
     <div class="equipa">
       <div class="lab">VISITANTE</div>
-      <div class="card" style="width:140px;height:176px;padding:8px"><img id="awayLogo" src="logo.png" alt="Logótipo da equipa visitante" style="width:124px;height:160px"></div>
+      <div class="card" style="width:140px;height:176px;padding:8px"><img id="awayLogo" src="assets/overlay/logo-adscr.png" alt="Logótipo da equipa visitante" style="width:124px;height:160px"></div>
       <div class="nome anton" id="awayName">Visitante</div>
       <div class="risco" style="background:var(--away-accent)"></div>
     </div>
@@ -176,7 +193,7 @@ const CONFIG = {
   musica: { volume: .5, aleatorio: true, mostrarTitulo: true }
 };
 const REFRESH_MS = 1500;
-const DEFAULT_LOGO = "logo.png";
+const DEFAULT_LOGO = "assets/overlay/logo-adscr.png";
 const STORAGE_PREFIX = "marcadorTV:";
 
 function stored(key) { try { return localStorage.getItem(STORAGE_PREFIX + key); } catch { return null; } }
@@ -244,7 +261,7 @@ function renderHistory(history, isOpen) {
   const panel = document.getElementById("historico");
   const list = document.getElementById("histLista");
   const games = (history || [])
-    .filter(g => !g.isAdjustment && !g.isMeta && (g.winnerSide === "home" || g.winnerSide === "away"))
+    .filter(g => !g.isAdjustment && !g.isMeta && !g.isWalkover && (g.winnerSide === "home" || g.winnerSide === "away"))
     .map((g, i) => ({ ...g, order: Number.isFinite(g.gameNumber) ? g.gameNumber : i + 1 }))
     .sort((a, b) => a.order - b.order);
   if (!games.length) {
@@ -290,6 +307,44 @@ function renderHistory(history, isOpen) {
   }
 }
 
+// modo Open: mesa em grande (jogadores + resultado + ronda)
+function renderOpenTable(id, table) {
+  const root = document.getElementById(`openTable${id}`);
+  const body = root.querySelector(".mo-corpo");
+  const label = root.querySelector(".lab");
+  const hasGame = Boolean(table?.gameId);
+  const round = hasGame ? text(table.round) : "";
+  label.textContent = round ? `MESA ${id} · ${round.toUpperCase()}` : `MESA ${id}`;
+  if (!hasGame) {
+    body.innerHTML = '<div class="mo-livre anton">Mesa livre</div>';
+    return;
+  }
+  const make = (tag, cls, value) => {
+    const el = document.createElement(tag);
+    el.className = cls;
+    if (value !== undefined) el.textContent = value;
+    return el;
+  };
+  const line = make("div", "mo-linha");
+  const home = make("div", "mo-jog anton", text(table.playerHome, "Jogador 1"));
+  const away = make("div", "mo-jog fora anton", text(table.playerAway, "Jogador 2"));
+  const result = make("div", "mo-res");
+  result.append(
+    make("div", "mo-num anton", Number(table.scoreHome || 0)),
+    make("div", "mo-traco anton", "-"),
+    make("div", "mo-num anton", Number(table.scoreAway || 0))
+  );
+  line.append(home, result, away);
+  body.replaceChildren(line);
+  // nomes compridos: reduz a letra até caberem em 2 linhas
+  [home, away].forEach(el => {
+    for (let fs = 54; fs >= 30; fs -= 2) {
+      el.style.fontSize = `${fs}px`;
+      if (el.scrollHeight <= fs * 1.05 * 2 + 2) break;
+    }
+  });
+}
+
 // nomes de equipa compridos: reduz a letra até caberem em ~3 linhas
 function fitTeamName(id, value) {
   const el = document.getElementById(id);
@@ -324,11 +379,15 @@ function renderState(state) {
   document.getElementById("scoreLabel").textContent = isOpen ? "CLASSIFICAÇÃO" : "RESULTADO";
   document.documentElement.style.setProperty("--home-accent", home.accentColor || "#F4EFE3");
   document.documentElement.style.setProperty("--away-accent", away.accentColor || "#F2B705");
-  updateLogo("headerLogo", home.logoUrl);
+  updateLogo("headerLogo", isOpen ? DEFAULT_LOGO : home.logoUrl); // no Open: logótipo do local (Valada)
   updateLogo("homeLogo", home.logoUrl);
   updateLogo("awayLogo", away.logoUrl);
   renderTable("1", tables["1"], isOpen);
   renderTable("2", tables["2"], isOpen);
+  if (isOpen) {
+    renderOpenTable("1", tables["1"]);
+    renderOpenTable("2", tables["2"]);
+  }
   renderHistory(state.history, isOpen);
 }
 

@@ -82,7 +82,7 @@
 <body>
 <div id="root">
   <div class="top">
-    <div class="club-logo"><img id="clubLogo" src="logo.png" alt="Logótipo equipa visitada"></div>
+    <div class="club-logo"><img id="clubLogo" src="assets/overlay/logo-adscr.png" alt="Logótipo equipa visitada"></div>
     <div class="texts">
       <div class="title" id="title"></div>
       <div class="match" id="match"></div>
@@ -100,7 +100,7 @@
       <div class="standings-row">
         <div class="st-team" id="stHome">
           <div class="st-label">VISITADO</div>
-          <div class="st-logo"><img id="stHomeLogo" src="logo.png" alt="Logótipo equipa visitada"></div>
+          <div class="st-logo"><img id="stHomeLogo" src="assets/overlay/logo-adscr.png" alt="Logótipo equipa visitada"></div>
           <div class="st-name" id="stHomeName"></div>
         </div>
         <div class="st-score">
@@ -110,7 +110,7 @@
         </div>
         <div class="st-team" id="stAway">
           <div class="st-label">VISITANTE</div>
-          <div class="st-logo"><img id="stAwayLogo" src="logo.png" alt="Logótipo equipa visitante"></div>
+          <div class="st-logo"><img id="stAwayLogo" src="assets/overlay/logo-adscr.png" alt="Logótipo equipa visitante"></div>
           <div class="st-name" id="stAwayName"></div>
         </div>
       </div>
@@ -156,7 +156,7 @@ var CONFIG = {
 /* =============================================================== */
 
 const REFRESH_MS = 2000;
-const DEFAULT_LOGO = "logo.png";
+const DEFAULT_LOGO = "assets/overlay/logo-adscr.png";
 const tipo = new URLSearchParams(location.search).get("tipo") === "fim" ? "fim" : "comeca";
 let lastSignature = "";
 
@@ -258,7 +258,7 @@ function renderHistory(history) {
   const card = document.getElementById("historyCard");
   const list = document.getElementById("historyList");
   const games = (history || [])
-    .filter(g => !g.isAdjustment && !g.isMeta && (g.winnerSide === "home" || g.winnerSide === "away"))
+    .filter(g => !g.isAdjustment && !g.isMeta && !g.isWalkover && (g.winnerSide === "home" || g.winnerSide === "away"))
     .map((g, idx) => ({ ...g, order: Number.isFinite(g.gameNumber) ? g.gameNumber : idx + 1 }))
     .sort((a, b) => a.order - b.order);
 

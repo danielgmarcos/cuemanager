@@ -180,7 +180,7 @@ function recomputeTeamScores(state) {
   let home = 0;
   let away = 0;
   (state.history || []).forEach(g => {
-    if (g.isAdjustment) return;
+    if (g.isAdjustment || g.isWalkover) return;
     if (g.winnerSide === "home") home++;
     else if (g.winnerSide === "away") away++;
   });
@@ -867,6 +867,32 @@ app.post("/api/view-mode", (req, res) => {
   res.json({ viewMode: state.viewMode });
 });
 
+// Modo Open: quadro completo da prova do PortalBilhar (todos os locais), guardado para
+// resolver "Vencedor Jogo N" / "Perdedor Jogo N" na fila, mesmo quando o jogo N é noutro local
+app.post("/api/open-board", (req, res) => {
+  const state = loadState();
+  const body = req.body || {};
+  const num = v => (Number.isFinite(Number(v)) && v !== null && v !== "" ? Number(v) : null);
+  state.openBoard = body.competition ? {
+    competition: body.competition,
+    matches: (Array.isArray(body.matches) ? body.matches : []).map(m => ({
+      gameNumber: num(m.gameNumber),
+      round: m.round || null,
+      playerHome: String(m.playerHome || ""),
+      playerAway: String(m.playerAway || ""),
+      location: m.location || "",
+      scheduledAt: m.scheduledAt || "",
+      resultText: m.resultText || "",
+      portalScoreHome: num(m.portalScoreHome),
+      portalScoreAway: num(m.portalScoreAway)
+    })),
+    location: body.location || "",
+    updatedAt: new Date().toISOString()
+  } : null;
+  saveState(state);
+  res.json({ ok: true, updatedAt: state.openBoard?.updatedAt || null });
+});
+
 app.post("/api/open-info", (req, res) => {
   const state = loadState();
   state.openInfo = normalizeOpenInfo({ ...state.openInfo, ...req.body });
@@ -1079,6 +1105,37 @@ app.post("/api/history/substitution", (req, res) => {
 });
 
 // Delete a game from history + recompute scores
+// Modo Open: jogos da fila que ficaram walkover (ex.: "Perdedor Jogo 7 vs Walkover").
+// Guarda o vencedor no histórico (isWalkover) para seguir para o jogo seguinte
+// ("Vencedor Jogo N") e grava a fila sem esses jogos.
+app.post("/api/history/walkover", (req, res) => {
+  const state = loadState();
+  const games = Array.isArray(req.body.games) ? req.body.games : [];
+  let nextId = Math.max(0, ...(state.history || []).map(g => Number(g.id) || 0), Number(state.nextGameId) || 0) + 1;
+  games.forEach(g => {
+    const gameNumber = Number(g.gameNumber);
+    if (!Number.isFinite(gameNumber)) return;
+    if ((state.history || []).some(h => h.gameNumber === gameNumber && !h.isAdjustment)) return;
+    state.history.push({
+      id: nextId++,
+      gameNumber,
+      table: null,
+      playerHome: String(g.playerHome || ""),
+      playerAway: String(g.playerAway || ""),
+      scoreHome: 0,
+      scoreAway: 0,
+      winnerSide: g.winnerSide === "away" ? "away" : "home",
+      round: g.round || null,
+      isWalkover: true,
+      finishedAt: new Date().toISOString()
+    });
+  });
+  if (Array.isArray(req.body.queue)) state.queue = req.body.queue;
+  state.nextGameId = Math.max(Number(state.nextGameId) || 1, nextId);
+  saveState(state);
+  res.json({ history: state.history, queue: state.queue, nextGameId: state.nextGameId });
+});
+
 app.post("/api/history/delete", (req, res) => {
   const { id } = req.body;
   const state = loadState();

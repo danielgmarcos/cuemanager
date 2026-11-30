@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ADSCR Bilhar – Painel de Controlo</title>
-  <link rel="icon" href="logo.png" />
+  <link rel="icon" href="assets/overlay/logo-adscr.png" />
 
   <!-- Bootstrap -->
   <link
@@ -25,7 +25,8 @@
       opacity: 0.5;
     }
 
-    .queue-item {
+    .queue-item-pending { opacity: .75; }
+.queue-item {
       cursor: default;
     }
 
@@ -641,8 +642,15 @@
     <!-- HEADER -->
   <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
     <div class="d-flex align-items-center gap-3">
-      <img src="logo.png" alt="ADSCR" style="height:44px;width:auto" />
+      <img src="assets/overlay/logo-adscr.png" alt="ADSCR" style="height:44px;width:auto" />
       <h2 class="fw-bold m-0">ADSCR Painel de Controlo</h2>
+      <div class="d-flex align-items-center gap-3 ms-2 ps-3 border-start">
+        <div class="form-check form-switch m-0">
+          <input class="form-check-input" type="checkbox" id="modeToggle">
+          <label class="form-check-label fw-semibold" for="modeToggle">Modo Open</label>
+        </div>
+        <button class="btn btn-success" id="resetAllBtn">🔄 Começar de Novo</button>
+      </div>
     </div>
     <div class="d-flex align-items-center gap-2">
       <a class="btn btn-outline-secondary" href="overlay_zoom_duas_mesas.html" target="_blank" rel="noopener noreferrer">Duas mesas (zoom)</a>
@@ -657,39 +665,6 @@
   <div id="reopenBanner" class="alert alert-success d-none">
     Jogo reaberto.
   </div>
-
-    <div class="card shadow-sm mb-4" id="controlsCard">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
-          <h4 class="section-title m-0">Controlo e Transmissão</h4>
-          <div class="d-flex align-items-center gap-3 flex-wrap">
-            <div class="form-check form-switch m-0">
-              <input class="form-check-input" type="checkbox" id="modeToggle">
-              <label class="form-check-label" for="modeToggle">Modo Open</label>
-            </div>
-            <button class="btn btn-success" id="resetAllBtn">🔄 Começar de Novo</button>
-          </div>
-        </div>
-
-        <div class="row g-4">
-          <div class="col-lg-12">
-            <h6 class="fw-bold mb-2">Partilha</h6>
-            <div class="row g-2 align-items-end">
-              <div class="col-md-8">
-                <label class="form-label small fw-semibold" for="youtubeLiveUrl">URL live YouTube</label>
-                <input id="youtubeLiveUrl" class="form-control" type="url" placeholder="https://www.youtube.com/live/... ou https://youtube.com/watch?v=..." />
-              </div>
-              <div class="col-md-4 d-grid">
-                <button class="btn btn-primary" id="shareFacebookBtn" type="button">Partilhar no Facebook</button>
-              </div>
-            </div>
-            <div class="small text-muted mt-2">
-              Abre a janela de partilha do Facebook com o link da live do YouTube.
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
 
     <!-- TEAMS & SCORE -->
     <div class="card shadow-sm mb-4" id="teamsCard">
@@ -725,7 +700,7 @@
           <!-- HOME SIDE -->
           <div class="col-md-6">
             <div class="d-flex align-items-center gap-2 mb-2">
-              <img id="homeTeamLogo" src="logo.png" alt="Visitado" style="height:36px;width:36px;object-fit:contain" />
+              <img id="homeTeamLogo" src="assets/overlay/logo-adscr.png" alt="Visitado" style="height:36px;width:36px;object-fit:contain" />
               <span id="homeAccentSwatch" class="accent-swatch" title="Cor destaque visitado"></span>
               <h5 class="mb-0">Visitado</h5>
             </div>
@@ -773,7 +748,7 @@
           <!-- AWAY SIDE -->
           <div class="col-md-6">
             <div class="d-flex align-items-center gap-2 mb-2">
-              <img id="awayTeamLogo" src="logo.png" alt="Visitante" style="height:36px;width:36px;object-fit:contain" />
+              <img id="awayTeamLogo" src="assets/overlay/logo-adscr.png" alt="Visitante" style="height:36px;width:36px;object-fit:contain" />
               <span id="awayAccentSwatch" class="accent-swatch" title="Cor destaque visitante"></span>
               <h5 class="mb-0">Visitante</h5>
             </div>
@@ -837,8 +812,13 @@
           <div class="border rounded p-3 bg-light mb-3" id="openPortalBlock">
             <h6 class="fw-bold mb-2">Importar do PortalBilhar (provas individuais)</h6>
             <p class="text-muted small mb-2">
-              Escolhe a região e a prova, carrega os jogos e filtra por fase, ronda e local.
-              Os jogos filtrados vão para a fila; todos os jogadores da prova ficam disponíveis para jogos manuais.
+              Escolhe a região e a prova, carrega os jogos e filtra pelo local (e, se quiseres, fase e ronda).
+              Os jogos vão para a fila com o n.º do portal; os jogos "Vencedor/Perdedor Jogo N" são preenchidos
+              sozinhos quando o jogo N termina aqui ou noutro local. Ao longo do dia, a fila acompanha o portal
+              (automático de 3 em 3 minutos, ou "↻ Resultados do portal"): entram os jogos das fases seguintes
+              quando lhes for atribuído este local e saem os que forem jogados noutro local. Voltar a importar a
+              mesma prova só acrescenta os jogos que faltam.
+              Os walkovers não entram na fila. Todos os jogadores da prova ficam disponíveis para jogos manuais.
               Se o portal falhar, o preenchimento manual continua disponível abaixo.
             </p>
             <div class="row g-2 align-items-end">
@@ -931,7 +911,7 @@
 
             <div class="quadro-scoreline mb-3">
               <div class="d-flex align-items-center gap-2 flex-grow-1">
-                <img id="homeScoreLogo" src="logo.png" alt="Equipa A" style="height:28px;width:28px;object-fit:contain" />
+                <img id="homeScoreLogo" src="assets/overlay/logo-adscr.png" alt="Equipa A" style="height:28px;width:28px;object-fit:contain" />
                 <span id="homeHeaderAccentSwatch" class="accent-swatch" title="Cor destaque visitado"></span>
                 <h4 id="homeTeamName" class="m-0 team-name">Equipa A</h4>
               </div>
@@ -949,7 +929,7 @@
               <div class="d-flex align-items-center gap-2 flex-grow-1 justify-content-end">
                 <h4 id="awayTeamName" class="m-0 team-name">Equipa B</h4>
                 <span id="awayHeaderAccentSwatch" class="accent-swatch" title="Cor destaque visitante"></span>
-                <img id="awayScoreLogo" src="logo.png" alt="Equipa B" style="height:28px;width:28px;object-fit:contain" />
+                <img id="awayScoreLogo" src="assets/overlay/logo-adscr.png" alt="Equipa B" style="height:28px;width:28px;object-fit:contain" />
               </div>
             </div>
         <p class="text-muted small mb-3">Seleciona 4 jogadores por equipa para gerar os quadros. Carrega em bloquear para continuar.</p>
@@ -1210,17 +1190,21 @@
         <div class="card shadow-sm equal-card queue-card d-none" id="queueCard">
           <div class="card-body">
 
-            <h4 class="section-title">Fila de Jogos</h4>
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+              <h4 class="section-title m-0">Fila de Jogos</h4>
+              <button class="btn btn-sm btn-outline-secondary" id="refreshOpenBoardBtn" type="button" onclick="refreshOpenBoardResults()"
+                      title="Lê o PortalBilhar (também automático, de 3 em 3 minutos): resultados dos outros locais, jogos novos atribuídos a este local e jogos &quot;Vencedor/Perdedor Jogo N&quot;">↻ Resultados do portal</button>
+            </div>
 
             <!-- ADD GAME (Open only) -->
             <div class="row g-2 mb-3" id="queueAddRow">
               <div class="col-5">
-                <label class="form-label">Jogador Visitado</label>
+                <label class="form-label">Jogador 1</label>
                 <select id="queueHomePlayer" class="form-select"></select>
               </div>
 
               <div class="col-5">
-                <label class="form-label">Jogador Visitante</label>
+                <label class="form-label">Jogador 2</label>
                 <select id="queueAwayPlayer" class="form-select"></select>
               </div>
 

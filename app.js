@@ -5,17 +5,16 @@
 // - Portal, Local Presets, Manual modes
 // - Queue + Drag & Drop
 // - Timers, scoring, history editing
-// - Broadcast sharing
 
 const $ = id => document.getElementById(id);
-const LOGO_HOME = "logo.png";
+const LOGO_HOME = "assets/overlay/logo-adscr.png";
 const LOGO_AWAY = "ball8.svg";
 const DEFAULT_TEAM_ACCENTS = {
   home: "#f2f2f2",
   away: "#d3a11d"
 };
-const YOUTUBE_LIVE_URL_KEY = "youtubeLiveUrl";
 const OPEN_COMPETITION_KEY = "openCompetitionName";
+const OPEN_LOCATION_KEY = "openLocation";
 
 // STATE (loaded from server)
 let state = null;
@@ -54,32 +53,6 @@ function showReopenBanner() {
   }, 6000);
 }
 
-function setupBroadcastControls() {
-  const youtubeInput = $("youtubeLiveUrl");
-  const shareBtn = $("shareFacebookBtn");
-
-  if (youtubeInput) {
-    youtubeInput.value = localStorage.getItem(YOUTUBE_LIVE_URL_KEY) || "";
-    youtubeInput.addEventListener("input", () => {
-      localStorage.setItem(YOUTUBE_LIVE_URL_KEY, youtubeInput.value.trim());
-    });
-  }
-
-  if (shareBtn) {
-    shareBtn.addEventListener("click", () => {
-      const url = youtubeInput?.value?.trim() || "";
-      if (!/^https?:\/\//i.test(url)) {
-        showToast("Introduz um URL válido da live no YouTube.", "warning");
-        youtubeInput?.focus();
-        return;
-      }
-
-      const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
-      window.open(shareUrl, "_blank", "noopener,noreferrer,width=900,height=700");
-    });
-  }
-}
-
 // -----------------------------------------------------------------------------
 // INITIAL LOAD
 // -----------------------------------------------------------------------------
@@ -90,7 +63,6 @@ window.addEventListener("load", async () => {
   setupResetButton();
   setupTeamNameMirroring(); 
   setupViewModeToggle();
-  setupBroadcastControls();
   setupScoreSync();
   setupQuadroHandlers();
   setupQuadroDragDrop();
@@ -122,12 +94,20 @@ function applyState(newState) {
   updateQuadroTeamHeader();
 
   renderOpenInfo();
+  // jogadores do Open: se este browser não os tiver, usa os da prova importada (guardada no servidor)
+  if (!openPlayers.length && state.openBoard?.matches?.length) {
+    openPlayers = [...new Set(state.openBoard.matches.flatMap(m => [m.playerHome, m.playerAway]))]
+      .filter(isRealPlayerName);
+    localStorage.setItem("openPlayers", JSON.stringify(openPlayers));
+    renderOpenPlayers();
+  }
   renderPlayers();
   populatePlayerDropdowns();
   renderQuadroSelectors();
   updateTeamLogos();
   renderAccentColorInputs();
   renderQueue();
+  if (viewMode === "open") resolveOpenQueue();
   renderTables();
   renderHistory();
   wasMatchEnded = isMatchEnded();
@@ -447,21 +427,40 @@ function fillFilterSelect(id, values, allLabel) {
   sel.disabled = values.length <= 1;
 }
 
-function isPortalMatchPlayed(m) {
-  return (m.portalScoreHome || 0) > 0 || (m.portalScoreAway || 0) > 0;
+// --- jogos do portal: walkovers, resultados e "Vencedor/Perdedor Jogo N" ----------
+const OPEN_SLOT_RE = /^(Vencedor|Perdedor)\s+Jogo\s+(\d+)$/i;
+const isWalkoverName = name => /^walkover$/i.test(String(name || "").trim());
+const isOpenSlot = name => OPEN_SLOT_RE.test(String(name || "").trim());
+const isRealPlayerName = name => !!String(name || "").trim() && !isWalkoverName(name) && !isOpenSlot(name);
+
+// vencedor de um jogo segundo o portal: "home" | "away" | null (por jogar)
+function portalWinnerSide(m) {
+  const text = String(m.resultText || "");
+  if (/^\s*FC\s*-/i.test(text)) return "away";      // falta de comparência do 1.º jogador
+  if (/-\s*FC\b/i.test(text)) return "home";
+  const h = m.portalScoreHome, a = m.portalScoreAway;
+  if (Number.isFinite(h) && Number.isFinite(a) && h !== a) return h > a ? "home" : "away";
+  return null;
 }
 
-function getFilteredOpenMatches() {
+function isWalkoverMatch(m) {
+  return isWalkoverName(m.playerHome) || isWalkoverName(m.playerAway);
+}
+
+// jogos do portal escolhidos nos filtros; com { walkovers: true } devolve só os walkovers
+// da fase/ronda escolhida (sem filtro de local: no portal os walkovers não têm local)
+function getFilteredOpenMatches({ walkovers = false } = {}) {
   if (!openBoard) return [];
   const fase = $("openFaseSelect")?.value || "";
   const round = $("openRoundSelect")?.value || "";
   const location = $("openLocationSelect")?.value || "";
   const pendingOnly = !!$("openPendingOnly")?.checked;
   return openBoard.matches.filter(m =>
+    (walkovers ? isWalkoverMatch(m) : !isWalkoverMatch(m)) &&
     (!fase || m.fase === fase) &&
     (!round || m.round === round) &&
-    (!location || m.location === location) &&
-    (!pendingOnly || !isPortalMatchPlayed(m))
+    (walkovers || !location || m.location === location) &&
+    (walkovers || !pendingOnly || !portalWinnerSide(m))
   );
 }
 
@@ -469,7 +468,10 @@ function updateOpenPortalSummary() {
   const el = $("openPortalSummary");
   if (!el || !openBoard) return;
   const n = getFilteredOpenMatches().length;
-  el.textContent = `${n} jogo(s) selecionado(s) de ${openBoard.matches.length} · ${openBoard.players.length} jogadores na prova.`;
+  const semLocais = !openBoard.locations.length
+    ? " O portal ainda não tem locais atribuídos a esta prova: o filtro de local fica disponível quando os tiver."
+    : "";
+  el.textContent = `${n} jogo(s) selecionado(s) de ${openBoard.matches.length} · ${openBoard.players.length} jogadores na prova.${semLocais}`;
 }
 
 async function loadOpenBoardFromPortal() {
@@ -488,21 +490,23 @@ async function loadOpenBoardFromPortal() {
   }
 
   try {
-    const res = await fetch(`/api/portal/open-board?comp=${encodeURIComponent(selected.id)}`);
-    const data = await res.json();
-    if (!res.ok || data?.error) throw new Error(data?.error || "Falha ao carregar jogos.");
+    const data = await fetchOpenBoard(selected.id);
     openBoard = {
       competition: data.competition || selected,
       matches: Array.isArray(data.matches) ? data.matches : [],
-      players: Array.isArray(data.players) ? data.players.filter(Boolean) : []
+      // só jogadores reais (sem "Walkover" nem "Vencedor/Perdedor Jogo N")
+      players: (Array.isArray(data.players) ? data.players : []).filter(isRealPlayerName),
+      locations: data.locations || []
     };
     fillFilterSelect("openFaseSelect", data.fases || [], "Todas as fases");
     fillFilterSelect("openRoundSelect", data.rounds || [], "Todas as rondas");
     fillFilterSelect("openLocationSelect", data.locations || [], "Todos os locais");
-    // se houver um local que pareça a Valada, pré-seleciona-o
+    // pré-seleciona o último local usado, ou um que pareça a Valada
     const loc = $("openLocationSelect");
-    const valada = (data.locations || []).find(l => /valada|adscr|atadoa/i.test(l));
-    if (loc && valada) loc.value = valada;
+    const lastLocation = localStorage.getItem(OPEN_LOCATION_KEY) || "";
+    const preferred = (data.locations || []).find(l => l === lastLocation)
+      || (data.locations || []).find(l => /valada|adscr|atadoa/i.test(l));
+    if (loc && preferred) loc.value = preferred;
     $("openPortalFilters")?.classList.remove("d-none");
     updateOpenPortalSummary();
     if (!openBoard.matches.length) showToast("Esta prova ainda não tem jogos no PortalBilhar.", "warning");
@@ -517,24 +521,47 @@ async function loadOpenBoardFromPortal() {
   }
 }
 
+async function fetchOpenBoard(compId) {
+  const res = await fetch(`/api/portal/open-board?comp=${encodeURIComponent(compId)}`);
+  const data = await res.json();
+  if (!res.ok || data?.error) throw new Error(data?.error || "Falha ao carregar jogos.");
+  return data;
+}
+
+// guarda no servidor o quadro completo da prova (todos os locais), para resolver
+// "Vencedor/Perdedor Jogo N" mesmo quando o jogo N é jogado noutro local
+async function saveOpenBoardToServer(competition, matches, location) {
+  state.openBoard = { competition, matches, location };
+  await fetch("/api/open-board", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ competition, matches, location })
+  });
+}
+
 async function importOpenBoardToQueue() {
   if (!openBoard) return;
   const selectedMatches = getFilteredOpenMatches();
+  const sameCompetition = state.openBoard?.competition?.id === openBoard.competition.id;
+  // o local escolhido fica guardado (usado para acompanhar o portal); ao reimportar a mesma
+  // prova com "Todos os locais" mantém-se o local que já estava
+  const location = $("openLocationSelect")?.value || (sameCompetition ? state.openBoard?.location || "" : "");
 
   openPlayers = [...openBoard.players];
   localStorage.setItem("openPlayers", JSON.stringify(openPlayers));
   localStorage.setItem(OPEN_COMPETITION_KEY, openBoard.competition.id);
+  localStorage.setItem(OPEN_LOCATION_KEY, location);
 
-  state.queue = selectedMatches.map((match, index) => ({
-    id: state.nextGameId + index,
-    gameNumber: Number.isFinite(match.gameNumber) ? match.gameNumber : index + 1,
-    playerHome: match.playerHome,
-    playerAway: match.playerAway,
-    round: match.round || null,
-    location: match.location || null,
-    scheduledAt: match.scheduledAt || null
-  }));
-  state.nextGameId += selectedMatches.length;
+  // outra prova: começa uma fila nova; a mesma prova: junta só os jogos que faltam
+  // (ex.: importar mais tarde "Perdedores 2" ou "Quartos Final" sem perder a fila)
+  if (!sameCompetition) state.queue = (state.queue || []).filter(g => !g.portal);
+  const added = addPortalMatchesToQueue(selectedMatches);
+  // walkovers da fase/ronda escolhida: entram também (no portal não têm local); os que já têm
+  // os dois lados conhecidos ficam logo no histórico e o vencedor segue para a ronda seguinte
+  const walkoverMatches = getFilteredOpenMatches({ walkovers: true });
+  addPortalMatchesToQueue(walkoverMatches);
+
+  await saveOpenBoardToServer(openBoard.competition, openBoard.matches, location);
 
   // Informação do Open para os overlays: título da prova + "1.ª Prova · Ronda"
   const round = $("openRoundSelect")?.value || "";
@@ -544,11 +571,246 @@ async function importOpenBoardToQueue() {
     subtitle: [comp.subtitle, round].filter(Boolean).join(" · ")
   }, true);
 
+  resolveOpenQueue(false);
   renderOpenPlayers();
   populatePlayerDropdowns();
   renderQueue();
-  await saveQueue();
-  showToast(`Importados ${selectedMatches.length} jogos e ${openPlayers.length} jogadores.`, "success");
+  await saveWalkovers({ quiet: true }); // grava a fila (e os walkovers, anunciados no resumo)
+  const chosen = $("openLocationSelect")?.value || "";
+  const where = chosen ? ` (${chosen})` : "";
+  const skipped = selectedMatches.length - added;
+  const walkoversSaved = (state.history || []).filter(g => g.isWalkover && walkoverMatches.some(m => m.gameNumber === g.gameNumber)).length;
+  showToast(`${added} jogo(s) acrescentado(s) à fila${where}${skipped ? ` · ${skipped} já estavam na fila, nas mesas ou jogados` : ""}${walkoversSaved ? ` · ${walkoversSaved} walkover(s) no histórico` : ""}.`, "success");
+}
+
+// volta a ler a prova do portal (resultados dos jogos nos outros locais) e atualiza a fila
+async function refreshOpenBoardResults(silent = false) {
+  const comp = state.openBoard?.competition;
+  if (!comp?.id) {
+    if (!silent) showToast("Importa primeiro os jogos de uma prova do PortalBilhar.", "warning");
+    return;
+  }
+  const button = $("refreshOpenBoardBtn");
+  if (button) button.disabled = true;
+  try {
+    const data = await fetchOpenBoard(comp.id);
+    const matches = Array.isArray(data.matches) ? data.matches : [];
+    const location = state.openBoard.location || "";
+    await saveOpenBoardToServer(comp, matches, location);
+    const sync = syncQueueWithPortal(matches, location);
+    const resolved = resolveOpenQueue(false);
+    renderQueue();
+    await saveWalkovers(); // grava a fila (e walkovers novos)
+    const parts = [];
+    if (sync.added) parts.push(`${sync.added} jogo(s) novo(s) em ${location}`);
+    if (sync.removed) parts.push(`${sync.removed} jogo(s) retirado(s) (jogados ou mudados de local)`);
+    if (resolved) parts.push("jogadores atualizados");
+    if (!silent || parts.length) {
+      showToast(parts.length ? `Portal: ${parts.join(" · ")}.` : "Sem novidades no portal.", parts.length ? "success" : "secondary");
+    }
+  } catch {
+    if (!silent) showToast("Não foi possível ler o PortalBilhar.", "warning");
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+function makeQueueGameFromPortal(match, id) {
+  return {
+    id,
+    gameNumber: match.gameNumber,
+    portal: true,
+    // nomes originais ("Vencedor Jogo 2"), substituídos pelos jogadores reais à medida que se sabem
+    slotHome: match.playerHome,
+    slotAway: match.playerAway,
+    playerHome: match.playerHome,
+    playerAway: match.playerAway,
+    round: match.round || null,
+    location: match.location || null,
+    scheduledAt: match.scheduledAt || null
+  };
+}
+
+// n.º de jogos que já estão na fila, nas mesas ou no histórico (não se voltam a acrescentar)
+function getKnownGameNumbers() {
+  return new Set([
+    ...(state.queue || []).map(g => g.gameNumber),
+    ...Object.values(state.tables || {}).filter(t => t?.gameId).map(t => t.gameNumber),
+    ...(state.history || []).filter(g => !g.isAdjustment && !g.isMeta).map(g => g.gameNumber)
+  ].filter(Number.isFinite));
+}
+
+function sortQueueByGameNumber() {
+  // jogos do portal por n.º de jogo; os manuais ficam no fim, pela ordem em que foram criados
+  const portal = state.queue.filter(g => g.portal).sort((a, b) => a.gameNumber - b.gameNumber);
+  state.queue = [...portal, ...state.queue.filter(g => !g.portal)];
+}
+
+function addPortalMatchesToQueue(matches) {
+  const known = getKnownGameNumbers();
+  let added = 0;
+  matches.forEach(match => {
+    if (!Number.isFinite(match.gameNumber) || known.has(match.gameNumber)) return;
+    state.queue.push(makeQueueGameFromPortal(match, state.nextGameId++));
+    known.add(match.gameNumber);
+    added++;
+  });
+  sortQueueByGameNumber();
+  return added;
+}
+
+// Acompanha o portal ao longo do dia (as fases seguintes ganham local mais tarde e
+// acabam por convergir para um só local):
+//  - acrescenta os jogos por jogar que passaram a ter o nosso local
+//  - retira da fila os jogos já decididos no portal (jogados noutro local) ou que mudaram de local
+function syncQueueWithPortal(matches, location) {
+  const byNumber = new Map(matches.filter(m => Number.isFinite(m.gameNumber)).map(m => [m.gameNumber, m]));
+  const before = state.queue.length;
+  state.queue = state.queue.filter(g => {
+    if (!g.portal) return true;
+    const m = byNumber.get(g.gameNumber);
+    if (!m) return true;
+    if (portalWinnerSide(m)) return false;                          // já jogado (noutro local)
+    if (location && m.location && m.location !== location) return false; // passou para outro local
+    g.location = m.location || g.location;
+    g.scheduledAt = m.scheduledAt || g.scheduledAt;
+    return true;
+  });
+  const removed = before - state.queue.length;
+  const added = location
+    ? addPortalMatchesToQueue(matches.filter(m =>
+        m.location === location && !isWalkoverMatch(m) && !portalWinnerSide(m)))
+    : 0;
+  return { added, removed };
+}
+
+// enquanto houver uma prova importada, lê o portal de 3 em 3 minutos
+const OPEN_BOARD_AUTO_REFRESH_MS = 3 * 60 * 1000;
+setInterval(() => {
+  if (viewMode === "open" && state?.openBoard?.competition?.id && !document.hidden) {
+    refreshOpenBoardResults(true);
+  }
+}, OPEN_BOARD_AUTO_REFRESH_MS);
+
+// Substitui "Vencedor Jogo N" / "Perdedor Jogo N" na fila pelos jogadores reais.
+// O resultado do jogo N vem do histórico local (jogos feitos aqui) ou do portal
+// (jogos noutros locais); num walkover passa o outro jogador.
+// Devolve true se algum jogo da fila mudou (e guarda a fila).
+function resolveOpenQueue(save = true) {
+  const board = state.openBoard?.matches || [];
+  if (!board.length || !(state.queue || []).some(g => g.portal)) return false;
+
+  const byNumber = new Map(board.filter(m => Number.isFinite(m.gameNumber)).map(m => [m.gameNumber, m]));
+  const localResults = new Map();
+  (state.history || []).forEach(g => {
+    if (g.isAdjustment || g.isMeta || !Number.isFinite(g.gameNumber)) return;
+    if (g.winnerSide === "home" || g.winnerSide === "away") localResults.set(g.gameNumber, g);
+  });
+
+  const memo = new Map();
+  const visiting = new Set();
+  // jogadores do jogo n: [home, away] (nomes reais, "Walkover" ou null se ainda não se sabe)
+  function players(n) {
+    if (memo.has(n)) return memo.get(n);
+    if (visiting.has(n)) return [null, null];
+    visiting.add(n);
+    const m = byNumber.get(n);
+    const result = m ? [resolveName(m.playerHome), resolveName(m.playerAway)] : [null, null];
+    visiting.delete(n);
+    memo.set(n, result);
+    return result;
+  }
+  function winnerSide(n) {
+    const local = localResults.get(n);
+    if (local) return local.winnerSide;
+    const m = byNumber.get(n);
+    const portal = m ? portalWinnerSide(m) : null;
+    if (portal) return portal;
+    const [h, a] = players(n);
+    if (isWalkoverName(h) && a) return "away";
+    if (isWalkoverName(a) && h) return "home";
+    return null;
+  }
+  function resolveName(name) {
+    const match = String(name || "").trim().match(OPEN_SLOT_RE);
+    if (!match) return String(name || "").trim() || null;
+    const n = Number(match[2]);
+    const local = localResults.get(n);
+    const side = winnerSide(n);
+    if (!side) return null;
+    const wantWinner = /^vencedor/i.test(match[1]);
+    const pickSide = wantWinner ? side : (side === "home" ? "away" : "home");
+    if (local) return pickSide === "home" ? local.playerHome : local.playerAway;
+    const [h, a] = players(n);
+    return pickSide === "home" ? h : a;
+  }
+
+  let changed = false;
+  state.queue.forEach(g => {
+    if (!g.portal) return;
+    const home = resolveName(g.slotHome) || g.slotHome;
+    const away = resolveName(g.slotAway) || g.slotAway;
+    if (home !== g.playerHome || away !== g.playerAway) {
+      g.playerHome = home;
+      g.playerAway = away;
+      changed = true;
+    }
+  });
+
+  // jogos que ficaram walkover: o jogador presente ganha; o resultado é guardado no
+  // histórico e o jogo sai da fila. Repete, porque esse vencedor pode desbloquear outro jogo.
+  const walkovers = state.queue.filter(g => g.portal && getQueueGameStatus(g) === "walkover");
+  if (walkovers.length) {
+    const records = walkovers.map(g => ({
+      gameNumber: g.gameNumber,
+      playerHome: g.playerHome,
+      playerAway: g.playerAway,
+      winnerSide: isWalkoverName(g.playerHome) && !isWalkoverName(g.playerAway) ? "away" : "home",
+      round: g.round || null,
+      isWalkover: true
+    }));
+    state.queue = state.queue.filter(g => !walkovers.includes(g));
+    state.history = [...(state.history || []), ...records];
+    pendingWalkovers.push(...records);
+    resolveOpenQueue(false);
+    if (save) saveWalkovers();
+    renderHistory();
+    renderQueue();
+    return true;
+  }
+
+  if (changed) {
+    renderQueue();
+    if (save) saveQueue();
+  }
+  return changed;
+}
+
+// walkovers detetados na fila e ainda não enviados ao servidor
+let pendingWalkovers = [];
+async function saveWalkovers({ quiet = false } = {}) {
+  const games = pendingWalkovers;
+  pendingWalkovers = [];
+  if (!games.length) return saveQueue();
+  try {
+    const res = await fetch("/api/history/walkover", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ games, queue: state.queue })
+    });
+    const data = await res.json();
+    state.history = data.history;
+    state.nextGameId = Math.max(state.nextGameId || 1, data.nextGameId || 1);
+    renderHistory();
+    if (!quiet) {
+      const names = games.map(g => `Jogo ${g.gameNumber}: ${g.winnerSide === "home" ? g.playerHome : g.playerAway}`);
+      const list = names.length > 3 ? `${names.slice(0, 3).join(", ")} e mais ${names.length - 3}` : names.join(", ");
+      showToast(`Walkover — passa à ronda seguinte: ${list}.`, "secondary");
+    }
+  } catch {
+    pendingWalkovers.push(...games);
+    showToast("Não foi possível guardar os walkovers no servidor.", "warning");
+  }
 }
 
 function setupOpenModeCollapse() {
@@ -2034,19 +2296,25 @@ function renderQueue() {
     }
 
     const label = `Jogo ${g.gameNumber ?? g.id}`;
+    const status = getQueueGameStatus(g);
+    const nameHtml = name => isRealPlayerName(name)
+      ? escapeHtml(name)
+      : `<em class="text-muted">${escapeHtml(name || "?")}</em>`;
+    const tableAttr = status === "ready" ? "" : ` disabled title="${status === "walkover" ? "Walkover: este jogo não se joga" : "Ainda não se sabe quem joga"}"`;
+    if (status !== "ready") div.classList.add("queue-item-pending");
 
     const deleteBtn = viewMode === "open"
       ? `<button class="btn btn-sm btn-outline-danger" onclick="removeFromQueue(${idx})">❌</button>`
       : "";
 
     div.innerHTML = `
-      <span><strong>${label}</strong> — ${g.playerHome} vs ${g.playerAway}${(() => {
+      <span><strong>${label}</strong> — ${nameHtml(g.playerHome)} vs ${nameHtml(g.playerAway)}${status === "walkover" ? ' <span class="badge text-bg-secondary">walkover</span>' : ""}${(() => {
         const extra = [g.round, g.location, g.scheduledAt?.split(" ")[1]].filter(Boolean).join(" · ");
         return extra ? `<br><small class="text-muted">${extra}</small>` : "";
       })()}</span>
       <div class="d-flex gap-1">
-        <button class="btn btn-sm btn-outline-primary" onclick="sendGameToTable(${idx}, 1, true)">Mesa 1</button>
-        <button class="btn btn-sm btn-outline-primary" onclick="sendGameToTable(${idx}, 2, true)">Mesa 2</button>
+        <button class="btn btn-sm btn-outline-primary" onclick="sendGameToTable(${idx}, 1, true)"${tableAttr}>Mesa 1</button>
+        <button class="btn btn-sm btn-outline-primary" onclick="sendGameToTable(${idx}, 2, true)"${tableAttr}>Mesa 2</button>
         ${deleteBtn}
       </div>
     `;
@@ -2055,8 +2323,30 @@ function renderQueue() {
   });
 
   if (viewMode === "open") {
+    renderHistory(); // os walkovers mostrados dependem da ronda em curso (fila + mesas)
     syncHistoryHeight();
   }
+}
+
+// "ready": os dois jogadores são conhecidos; "pending": falta saber um vencedor/perdedor;
+// "walkover": um dos lados é walkover (não se joga)
+function getQueueGameStatus(g) {
+  const woHome = isWalkoverName(g.playerHome);
+  const woAway = isWalkoverName(g.playerAway);
+  if (woHome || woAway) {
+    // só é walkover "fechado" quando o outro lado já é um jogador conhecido (ou também walkover)
+    const homeKnown = woHome || isRealPlayerName(g.playerHome);
+    const awayKnown = woAway || isRealPlayerName(g.playerAway);
+    return homeKnown && awayKnown ? "walkover" : "pending";
+  }
+  if (!isRealPlayerName(g.playerHome) || !isRealPlayerName(g.playerAway)) return "pending";
+  return "ready";
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 }
 
 function removeFromQueue(idx) {
@@ -2101,11 +2391,17 @@ function dropGameOnTable(ev, tableId) {
 }
 
 function sendGameToTable(idx, tableId, manual = true) {
-  if (Number.isNaN(idx)) return;
+  if (!Number.isInteger(idx) || idx < 0 || idx >= (state.queue || []).length) return;
   const current = state.tables[tableId];
   // nunca substituir um jogo em curso: com resultado marcado (ex.: 1-0) o jogo era apagado sem ir para o histórico
   if (current?.gameId) {
     showToast("Termina o jogo atual antes de substituir a mesa.", "warning");
+    return;
+  }
+
+  const status = state.queue[idx] ? getQueueGameStatus(state.queue[idx]) : "ready";
+  if (status !== "ready") {
+    showToast(status === "walkover" ? "Walkover: este jogo não se joga." : "Ainda não se sabe quem joga este jogo.", "warning");
     return;
   }
 
@@ -2345,6 +2641,7 @@ async function finishGame(tableId, winnerSide) {
 
   renderHistory();
   clearTable(tableId, true);
+  if (viewMode === "open") resolveOpenQueue();
   updateQuadroRowActions();
   syncHistoryHeight();
 
@@ -2361,6 +2658,8 @@ async function finishGame(tableId, winnerSide) {
 }
 
 function checkMatchEnd() {
+  // fim de encontro (9 vitórias / 8-8 com 16 jogos) é só do modo campeonato
+  if (viewMode === "open") return;
   const { home, away, played } = getSequentialScoreInfo();
   if (home >= 9 || away >= 9 || (home === 8 && away === 8 && played >= 16)) {
     flashWinner(home > away ? "home" : "away");
@@ -2432,6 +2731,7 @@ function unlockEditingAfterCorrection() {
 }
 
 function isMatchEnded() {
+  if (viewMode === "open") return false; // regra só do modo campeonato
   const { home, away, played } = getSequentialScoreInfo();
   return home >= 9 || away >= 9 || (home === 8 && away === 8 && played >= 16);
 }
@@ -2447,6 +2747,11 @@ function maybeAutoAdvanceQuadro(quadroId) {
 }
 
 function renumberQueue() {
+  // jogos importados do portal mantêm o n.º do portal (é usado em "Vencedor Jogo N")
+  if ((state.queue || []).some(g => g.portal)) {
+    updateQuadroButtonsStatus();
+    return;
+  }
   const completed = (state.history || []).filter(g => !g.isAdjustment && !g.isMeta).length;
   state.queue.forEach((g, i) => {
     g.gameNumber = completed + i + 1;
@@ -2455,6 +2760,15 @@ function renumberQueue() {
 }
 
 function getNextGameNumber() {
+  // com jogos do portal, os jogos manuais ficam depois do maior n.º conhecido
+  if (state.openBoard?.matches?.length || (state.queue || []).some(g => g.portal)) {
+    const nums = [
+      ...(state.openBoard?.matches || []).map(m => m.gameNumber),
+      ...(state.queue || []).map(g => g.gameNumber),
+      ...(state.history || []).map(g => g.gameNumber)
+    ].filter(Number.isFinite);
+    return (nums.length ? Math.max(...nums) : 0) + 1;
+  }
   const completed = (state.history || []).filter(g => !g.isAdjustment && !g.isMeta).length;
   return completed + state.queue.length + 1;
 }
@@ -2499,7 +2813,12 @@ function renderHistory() {
   if (!container) return;
   container.innerHTML = "";
 
-  const games = (state.history || []).filter(g => !g.isAdjustment && !g.isMeta);
+  // walkovers: ficam todos guardados (são precisos para "Vencedor Jogo N"), mas só se
+  // mostram os da ronda em que estamos
+  const currentRounds = getCurrentOpenRounds();
+  const games = (state.history || []).filter(g =>
+    !g.isAdjustment && !g.isMeta && (!g.isWalkover || currentRounds.has(g.round || ""))
+  );
   if (!games.length) {
     container.innerHTML = "<div class=\"text-muted\">Sem jogos concluídos.</div>";
     return;
@@ -2509,6 +2828,19 @@ function renderHistory() {
   const standbyGameNumber = getStandbyGameNumber(sorted);
 
   sorted.forEach(g => {
+      if (g.isWalkover) {
+        const winner = g.winnerSide === "away" ? g.playerAway : g.playerHome;
+        const row = document.createElement("div");
+        row.className = "history-row border rounded bg-white small";
+        row.innerHTML = `<div class="d-flex flex-wrap align-items-center gap-2">
+          <strong>Jogo ${escapeHtml(g.gameNumber)}:</strong>
+          <span class="history-name winner-home">${escapeHtml(winner)}</span>
+          <span class="text-muted">(walkover)</span>
+          <span class="badge text-bg-secondary ms-auto">W.O.</span>
+        </div>`;
+        container.appendChild(row);
+        return;
+      }
       const num = Number.isFinite(g.gameNumber) ? g.gameNumber : g.id;
       const isStandby = Number.isFinite(num) && standbyGameNumber != null && num === standbyGameNumber;
       const row = document.createElement("div");
@@ -2523,7 +2855,7 @@ function renderHistory() {
           <strong>${label}:</strong>
           <span class="history-name ${homeClass}">${g.playerHome}</span>
 
-          <span class="fw-bold">${g.scoreHome} - ${g.scoreAway}</span>
+          ${g.isWalkover ? '<span class="badge text-bg-secondary">W.O.</span>' : `<span class="fw-bold">${g.scoreHome} - ${g.scoreAway}</span>`}
 
           <span class="history-name ${awayClass}">${g.playerAway}</span>
           ${standbyTag}
@@ -2541,6 +2873,23 @@ function renderHistory() {
     });
   updateQuadroRowActions();
   syncHistoryHeight();
+}
+
+// rondas "em curso" no modo Open: as dos jogos do portal que estão nas mesas ou na fila;
+// sem nenhum, a ronda do último jogo terminado
+function getCurrentOpenRounds() {
+  const rounds = new Set([
+    ...Object.values(state.tables || {}).filter(t => t?.gameId).map(t => t.round),
+    ...(state.queue || []).filter(g => g.portal).map(g => g.round)
+  ].filter(Boolean));
+  if (!rounds.size) {
+    const last = (state.history || [])
+      .filter(g => !g.isAdjustment && !g.isMeta && !g.isWalkover && g.round)
+      .sort((a, b) => String(a.finishedAt || "").localeCompare(String(b.finishedAt || "")))
+      .at(-1);
+    if (last) rounds.add(last.round);
+  }
+  return rounds;
 }
 
 function getStandbyGameNumber(sortedGames) {

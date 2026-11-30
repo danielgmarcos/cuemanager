@@ -42,7 +42,7 @@ Para detalhes do modo competição, ver `MANUAL_COMPETICAO.md`.
 - **Importar do PortalBilhar (provas individuais)**: escolher **Região** → **Prova** → *Carregar jogos*; filtrar por **Fase**, **Ronda** (Ronda Inicial, Vencedores 1, Perdedores 1, …), **Local** e "só jogos por jogar"; *Importar para a fila*. Todos os jogadores da prova ficam disponíveis para jogos manuais.
 - Ou lista livre de jogadores (um por linha) e jogos criados à mão na fila.
 - **Informação do Open** (título, jornada/detalhe, jogos a N): aparece nos overlays e nos ecrãs de início/fim; é preenchida automaticamente ao importar do portal.
-- Overlays em modo Open (mesmos URLs, incluindo os `zoom`): logótipo da ADSCR Valada-Atadoa-Atadoinha, informação do Open, "Jogos a N", resultado e ronda de cada mesa, histórico com resultados.
+- Overlays em modo Open (mesmos URLs, incluindo os `zoom`): logótipo da ADSCR Valada-Atadoa-Atadoinha, informação do Open, resultado e ronda de cada mesa, histórico com resultados.
 
 ## Histórico
 O “Histórico” mostra os jogos concluídos por quadro e permite **alterar o resultado** (sem apagar).
@@ -59,7 +59,7 @@ Layouts disponíveis:
 - `overlay_mesa1.html` -> Mesa 1 fixa
 - `overlay_mesa2.html` -> Mesa 2 fixa
 - `overlay.html?layout=scoreboard` -> só marcador
-- `marcador-tv.html` -> marcador de ecrã inteiro para TV/Chromecast, sincronizado com o painel, com música local e patrocinadores rotativos
+- `marcador-tv.html` -> marcador de ecrã inteiro para TV/Chromecast, sincronizado com o painel. Campeonato: resultado das equipas, histórico de jogos e jogadores em cada mesa (sem resultado por mesa). Open: as duas mesas em grande (jogadores, resultado e ronda), histórico com resultados e logótipo do local; com música local e patrocinadores rotativos.
 - `overlay_zoom_duas_mesas.html` / `overlay_zoom_mesa1.html` / `overlay_zoom_mesa2.html` -> estilo **zoom** (`&estilo=zoom`): equipas e resultado na barra de cima, patrocinadores por baixo das mesas, nomes dos jogadores por cima da câmara e câmaras de 900x840 (mais zoom nas mesas)
 - `ecra_comeca.html` -> ecrã "A transmissão começa em breve"
 - `ecra_fim.html` -> ecrã "Obrigado por nos acompanhar", com a classificação final (nomes, logótipos e resultado das equipas) e o histórico de jogos (a letra reduz e passa a 2 colunas para caber; se mesmo assim não couber, o histórico não aparece). No modo Open mostra só o histórico, com os resultados.
