@@ -633,6 +633,33 @@
       background: #ef4444;
     }
 
+    .btn-manual {
+      background: #F2B705;
+      color: #13221B;
+      border: 2px solid #0F3D2E;
+      font-weight: 700;
+      box-shadow: 0 0 0 0 rgba(242, 183, 5, .7);
+      animation: manualPulse 2s ease-out infinite;
+    }
+
+    .btn-manual:hover,
+    .btn-manual:focus-visible {
+      background: #0F3D2E;
+      color: #F2B705;
+      border-color: #0F3D2E;
+      animation: none;
+    }
+
+    @keyframes manualPulse {
+      0% { box-shadow: 0 0 0 0 rgba(242, 183, 5, .7); }
+      70% { box-shadow: 0 0 0 12px rgba(242, 183, 5, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(242, 183, 5, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn-manual { animation: none; }
+    }
+
   </style>
 </head>
 
@@ -653,9 +680,10 @@
       </div>
     </div>
     <div class="d-flex align-items-center gap-2">
-      <a class="btn btn-outline-secondary" href="overlay_zoom_duas_mesas.html" target="_blank" rel="noopener noreferrer">Duas mesas (zoom)</a>
-      <a class="btn btn-outline-secondary" href="overlay_zoom_mesa1.html" target="_blank" rel="noopener noreferrer">Mesa 1 (zoom)</a>
-      <a class="btn btn-outline-secondary" href="overlay_zoom_mesa2.html" target="_blank" rel="noopener noreferrer">Mesa 2 (zoom)</a>
+      <a class="btn btn-manual" href="manual-transmissao.html" target="_blank" rel="noopener noreferrer">📖 Manual de transmissão</a>
+      <a class="btn btn-outline-secondary" href="overlay_zoom_duas_mesas.html" target="_blank" rel="noopener noreferrer">Duas mesas</a>
+      <a class="btn btn-outline-secondary" href="overlay_zoom_mesa1.html" target="_blank" rel="noopener noreferrer">Mesa 1</a>
+      <a class="btn btn-outline-secondary" href="overlay_zoom_mesa2.html" target="_blank" rel="noopener noreferrer">Mesa 2</a>
       <a class="btn btn-outline-warning" href="marcador-tv.html" target="_blank" rel="noopener noreferrer">Marcador TV</a>
       <a class="btn btn-outline-secondary" href="ecra_comeca.html" target="_blank" rel="noopener noreferrer">Ecrã início</a>
       <a class="btn btn-outline-secondary" href="ecra_fim.html" target="_blank" rel="noopener noreferrer">Ecrã fim</a>
